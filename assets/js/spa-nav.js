@@ -249,7 +249,10 @@
       });
       slideTo(currentLink());
       if (viewer.open) viewer.close();
-      main.replaceChildren(...next.childNodes);
+      // Media can enter an error state in DOMParser's inactive document during
+      // the fade. Import fresh nodes so loading starts in the live document.
+      const content = document.importNode(next, true);
+      main.replaceChildren(...content.childNodes);
       prepareContent();
       main.focus({ preventScroll: true });
       if (push) window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
