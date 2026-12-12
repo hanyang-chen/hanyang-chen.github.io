@@ -377,8 +377,8 @@ td, th { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--lin
   :root:not([data-theme=dark]) .desert .day,
   [data-theme=dark] .desert .night { transition-delay: .14s, .08s; }
   .mario { transition: filter .56s ease; }
-  :is(.mario-spot:hover, .extra-toggle:focus-visible) .mario { animation: hop .54s; }
-  :is(.mario-spot:hover, .extra-toggle:focus-visible) ellipse { animation: ground-shadow .54s; }
+  .mario-spot.jumping .mario { animation: hop .54s; }
+  .mario-spot.jumping ellipse { animation: ground-shadow .54s; }
   @keyframes hop {
     0% { transform: translateY(0); animation-timing-function: ease-out; }
     44% { transform: translateY(-23px); animation-timing-function: ease-in; }

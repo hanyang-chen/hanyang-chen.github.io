@@ -172,8 +172,33 @@
     panel.inert = !expanded(button);
   });
 
+  function initBeyondResearch() {
+    const beyond = main.querySelector('.beyond');
+    const spot = beyond?.querySelector('.mario-spot');
+    if (!spot) return;
+
+    function jump() {
+      if (reducedMotion.matches) return;
+      // Restart both animations together if the panel is toggled mid-jump.
+      if (spot.classList.contains('jumping')) {
+        spot.classList.remove('jumping');
+        spot.getBoundingClientRect();
+      }
+      spot.classList.add('jumping');
+    }
+
+    beyond.addEventListener('toggle', jump);
+    spot.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') jump();
+    });
+    spot.addEventListener('animationend', event => {
+      if (event.animationName === 'hop') spot.classList.remove('jumping');
+    });
+  }
+
   function prepareContent() {
     main.querySelectorAll('.reveal').forEach(panel => { panel.inert = true; });
+    initBeyondResearch();
     restoreTopic();
     window.initCarousels?.();
     updateScrollControls();
