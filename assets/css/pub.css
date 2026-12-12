@@ -43,6 +43,7 @@
   align-items: start;
 }
 .publication { grid-template-columns: 29% minmax(0, 1fr); gap: 0 24px; }
+.project { align-items: center; }
 .paper > div:first-child, .citation { grid-column: 1 / -1; }
 .home-section .paper:first-child, #projects + .papers .paper:first-child { padding-top: 10px; }
 .figure-link {
@@ -68,7 +69,6 @@
   width: 100%;
   aspect-ratio: 1.55;
   padding: 6px;
-  margin-top: 2px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -83,7 +83,14 @@
   box-shadow: 0 0 0 1px rgb(20 37 58 / 9%), 0 2px 7px rgb(20 37 58 / 7%);
 }
 [data-theme=dark] .figure-link img { filter: brightness(.81) saturate(.92); }
-.paper video.figure { background: #171816; padding: 0; object-fit: cover; }
+.paper video.figure {
+  background: #171816;
+  padding: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Keep the walker's feet in the wide preview of the square recording. */
+.project video[src$="/rl.mp4"] { object-position: center 80%; }
 .venue {
   display: flex;
   gap: 3px 12px;

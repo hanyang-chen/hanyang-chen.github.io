@@ -4,7 +4,6 @@
   const root = document.documentElement;
   const main = document.querySelector('main');
   const menu = document.querySelector('.menu-toggle');
-  const theme = document.querySelector('.theme-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const links = document.querySelector('.menu-links');
   const slider = links.querySelector('.nav-slider');
@@ -13,14 +12,6 @@
   const profile = document.querySelector('.profile');
   const backTop = document.querySelector('.back-top');
   const viewer = document.querySelector('.figure-viewer');
-
-  theme.setAttribute('aria-pressed', root.dataset.theme === 'dark');
-  theme.addEventListener('click', () => {
-    const dark = root.dataset.theme !== 'dark';
-    root.dataset.theme = dark ? 'dark' : 'light';
-    theme.setAttribute('aria-pressed', dark);
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-  });
 
   const expanded = button => button.getAttribute('aria-expanded') === 'true';
   const currentLink = () => links.querySelector('[aria-current]');

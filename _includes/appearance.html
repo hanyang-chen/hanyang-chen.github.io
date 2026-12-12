@@ -1,0 +1,34 @@
+<script>
+  // Set the theme and collapsed layout before the first paint.
+  (() => {
+    const root = document.documentElement;
+    root.classList.add('js');
+    const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
+    const systemTheme = () => darkMode.matches ? 'dark' : 'light';
+    let override;
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === 'light') override = saved;
+    } catch {}
+
+    function applyTheme() {
+      root.dataset.theme = override || systemTheme();
+      document.querySelector('.theme-toggle')?.setAttribute('aria-pressed', root.dataset.theme === 'dark');
+    }
+    applyTheme();
+    darkMode.addEventListener('change', applyTheme);
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      document.querySelector('.theme-toggle').addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        // Choosing the system color again restores automatic switching.
+        override = next === systemTheme() ? null : next;
+        applyTheme();
+        try {
+          if (override) localStorage.setItem('theme', override);
+          else localStorage.removeItem('theme');
+        } catch {}
+      });
+    });
+  })();
+</script>
