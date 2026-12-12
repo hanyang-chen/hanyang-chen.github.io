@@ -1,0 +1,19 @@
+{%- assign topics = '' | split: '' -%}
+{%- for entry in include.papers -%}
+  {%- if entry.topics -%}
+    {%- assign topics = topics | concat: entry.topics -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign topics = topics | uniq | sort_natural -%}
+{% if topics.size > 1 %}
+<div class="topic-filter">
+  <select aria-label="Filter publications by research topic">
+  <option value="">All topics ({{ include.papers.size }})</option>
+  {% for topic in topics %}
+    {% assign count = include.papers | where_exp: 'item', 'item.topics contains topic' | size %}
+    <option value="{{ topic | slugify }}">{{ topic | escape }} ({{ count }})</option>
+  {% endfor %}
+  </select>
+  {% include icon.html name="down" %}
+</div>
+{% endif %}

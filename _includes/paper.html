@@ -1,0 +1,57 @@
+{% assign paper = include.paper %}
+<li class="paper publication" data-topics="{% for topic in paper.topics %}{% unless forloop.first %},{% endunless %}{{ topic | slugify }}{% endfor %}">
+  {% if paper.image %}
+  <a class="figure-link" href="{{ paper.image | relative_url }}" aria-label="Enlarge figure from {{ paper.title | escape }}">
+    <img class="figure" src="{{ paper.image | relative_url }}" alt="{% if paper.image_alt %}{{ paper.image_alt | escape }}{% else %}Figure from {{ paper.title | escape }}{% endif %}" loading="lazy"{% if paper.image_size %} width="{{ paper.image_size[0] }}" height="{{ paper.image_size[1] }}"{% endif %}>
+    {% include icon.html name="expand" %}
+  </a>
+  {% endif %}
+  <div class="paper-info">
+    <div class="venue">
+      {% assign year = paper.year | append: '' %}
+      {% assign preprint_keys = site.data.preprints.main | map: 'key' %}
+      {% if preprint_keys contains paper.key %}{% assign status = 'Preprint' %}{% else %}{% assign status = 'Published' %}{% endif %}
+      <span class="venue-label" data-status="{{ status }}" title="{{ status }} · {{ paper.conference | strip_html | escape }}">{{ paper.conference_short }}{% if paper.year %}{% unless paper.conference_short contains year %} {{ year }}{% endunless %}{% endif %}</span>
+      {% if paper.notes %}<span class="note">{{ paper.notes }}</span>{% endif %}
+    </div>
+    <h3>
+      {% if paper.pdf %}<a href="{{ paper.pdf }}">{{ paper.title }}</a>{% else %}{{ paper.title }}{% endif %}
+    </h3>
+    <div class="authors">
+      {%- assign authors = paper.authors | split: ', ' -%}
+      {%- for author in authors -%}
+        <span>{{ author }}{% unless forloop.last %},{% endunless %}</span>{{ ' ' }}
+      {%- endfor -%}
+    </div>
+    {% unless include.compact %}<div class="conference">{{ paper.conference }}</div>{% endunless %}
+    <div class="resources" role="group" aria-label="Resources for {{ paper.title | escape }}">
+      {% if paper.pdf %}<a href="{{ paper.pdf }}" target="_blank" rel="noopener">{% include icon.html name="file" %}Paper</a>{% endif %}
+      {% if paper.code %}<a href="{{ paper.code }}" target="_blank" rel="noopener">{% include icon.html name="github" %}Code</a>{% endif %}
+      {% if paper.page %}<a href="{{ paper.page }}" target="_blank" rel="noopener">Project page</a>{% endif %}
+      {% if paper.data %}<a href="{{ paper.data }}" target="_blank" rel="noopener">Dataset</a>{% endif %}
+      {% if paper.blog %}<a href="{{ paper.blog | relative_url }}">{% include icon.html name="book" %}Blog</a>{% endif %}
+      {% if paper.bibtex %}
+        {% assign prefix = paper.bibtex | strip | slice: 0, 4 %}
+        {% if prefix == 'http' %}
+        <a href="{{ paper.bibtex }}" target="_blank" rel="noopener">BibTeX</a>
+        {% else %}
+        <button type="button" class="citation-toggle" aria-expanded="false" aria-controls="cite-{{ paper.key }}">BibTeX {% include icon.html name="down" %}</button>
+        {% endif %}
+      {% endif %}
+      {{ paper.others }}
+    </div>
+  </div>
+  {% if paper.bibtex and prefix != 'http' %}
+  <div class="citation reveal" id="cite-{{ paper.key }}">
+    <div>
+      <div class="citation-inner">
+        <div class="citation-header">
+          <strong>BibTeX</strong>
+          <button type="button" class="copy-btn" aria-live="polite">{% include icon.html name="copy" %}<span>Copy</span></button>
+        </div>
+        {% highlight bibtex %}{{ paper.bibtex | strip }}{% endhighlight %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</li>

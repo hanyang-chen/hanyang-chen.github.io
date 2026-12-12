@@ -1,0 +1,17 @@
+{% assign posts = site.blogs | sort: 'date' | reverse %}
+{% if posts.size > 0 %}
+<section class="home-section hc-carousel" aria-label="Blogs">
+  <div class="section-heading">
+    <h2><a href="{{ '/blogs/' | relative_url }}">Blogs</a></h2>
+    <div class="hc-controls">
+      <button class="hc-prev" type="button" aria-label="Previous blog" disabled>{% include icon.html name="right" %}</button>
+      <button class="hc-next" type="button" aria-label="Next blog">{% include icon.html name="right" %}</button>
+    </div>
+  </div>
+  <div class="hc-track-container">
+    {% for post in posts %}
+    {% include post-link.html post=post compact=true %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -1,6 +1,5 @@
 # Basic Information 
 title: Hanyang Chen
-subtitle: （陈晗阳）
 position: Ph.D. Student
 affiliation: Arizona State University
 # affiliation_link: https://www.asu.edu/
@@ -9,7 +8,7 @@ email: hanyang [at] asu.edu
 # Search Engine Optimization (SEO)
 url: https://hanyang-chen.github.io
 baseurl: ""
-keywords: hanyang chen, chen hanyang, hanyangchen, chenhanyang, 陈晗阳
+keywords: hanyang chen, chen hanyang, hanyangchen, chenhanyang
 description: Hanyang Chen is a Ph.D. student at the Arizona State University. His research lies in reinforcement learning, data mining, and large language models.
 
 # The option is used to show the last update time.

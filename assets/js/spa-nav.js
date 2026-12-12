@@ -1,610 +1,287 @@
-(function() {
+(() => {
   'use strict';
 
-  // ============================================================
-  // 1. Navigation hover slider
-  // ============================================================
-  function initNavSlider() {
-    var topnav = document.querySelector('.topnav');
-    if (!topnav) return;
+  const root = document.documentElement;
+  const main = document.querySelector('main');
+  const menu = document.querySelector('.menu-toggle');
+  const theme = document.querySelector('.theme-toggle');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const links = document.querySelector('.menu-links');
+  const slider = links.querySelector('.nav-slider');
+  const header = document.querySelector('.site-header');
+  const brand = document.querySelector('.brand');
+  const profile = document.querySelector('.profile');
+  const backTop = document.querySelector('.back-top');
+  const viewer = document.querySelector('.figure-viewer');
 
-    var slider = topnav.querySelector('.nav-slider');
-    if (!slider) return;
+  theme.setAttribute('aria-pressed', root.dataset.theme === 'dark');
+  theme.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    theme.setAttribute('aria-pressed', dark);
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  });
 
-    var links = topnav.querySelectorAll('#myLinks a.normal, #myLinks a.right');
-    if (links.length === 0) return;
+  const expanded = button => button.getAttribute('aria-expanded') === 'true';
+  const currentLink = () => links.querySelector('[aria-current]');
 
-    function clearActiveLinkClass() {
-      for (var i = 0; i < links.length; i++) {
-        links[i].classList.remove('slider-active');
-      }
+  function slideTo(link) {
+    if (!slider.offsetParent) {
+      slider.removeAttribute('style');
+      return;
     }
-
-    function moveSliderTo(element) {
-      var parentRect = topnav.getBoundingClientRect();
-      var rect = element.getBoundingClientRect();
-      slider.style.transform = 'translateX(' + (rect.left - parentRect.left) + 'px)';
-      slider.style.width = rect.width + 'px';
-      slider.style.opacity = '1';
-      clearActiveLinkClass();
-      element.classList.add('slider-active');
+    if (!link || !link.offsetWidth) {
+      slider.style.opacity = 0;
+      return;
     }
-
-    function hideSlider() {
-      slider.style.opacity = '0';
-      clearActiveLinkClass();
-    }
-
-    function getActiveLink() {
-      var currentPath = window.location.pathname;
-      var bestMatch = null;
-      var bestMatchLength = 0;
-      for (var i = 0; i < links.length; i++) {
-        var href = links[i].getAttribute('href');
-        if (!href) continue;
-        var absUrl = new URL(href, window.location.href).pathname;
-        var cleanHref = absUrl.replace(/\/$/, '') || '/';
-        var cleanPath = currentPath.replace(/\/$/, '') || '/';
-        if (cleanPath === cleanHref) {
-          return links[i]; // exact match wins
-        }
-        // prefix match (exclude home "/")
-        if (cleanHref !== '/' && cleanPath.indexOf(cleanHref + '/') === 0) {
-          if (cleanHref.length > bestMatchLength) {
-            bestMatch = links[i];
-            bestMatchLength = cleanHref.length;
-          }
-        }
-      }
-      return bestMatch;
-    }
-
-    for (var i = 0; i < links.length; i++) {
-      links[i].addEventListener('mouseenter', function() {
-        moveSliderTo(this);
-      });
-    }
-
-    topnav.addEventListener('mouseleave', function() {
-      var active = getActiveLink();
-      if (active) {
-        moveSliderTo(active);
-      } else {
-        hideSlider();
-      }
-    });
-
-    function setInitialSlider() {
-      var active = getActiveLink();
-      if (active) {
-        var savedTransition = slider.style.transition;
-        slider.style.transition = 'none';
-        var parentRect = topnav.getBoundingClientRect();
-        var rect = active.getBoundingClientRect();
-        slider.style.transform = 'translateX(' + (rect.left - parentRect.left) + 'px)';
-        slider.style.width = rect.width + 'px';
-        slider.style.opacity = '1';
-        clearActiveLinkClass();
-        active.classList.add('slider-active');
-        slider.offsetHeight; // force reflow
-        slider.style.transition = savedTransition;
-      } else {
-        hideSlider();
-      }
-    }
-
-    var initialSliderSet = false;
-    function runInitialSlider() {
-      if (initialSliderSet) return;
-
-      // Wait until nav.css is applied: links should have float:right
-      if (links.length > 0) {
-        var computed = window.getComputedStyle(links[0]);
-        var hasFloatRight = (computed.float === 'right' || computed.cssFloat === 'right');
-        if (!hasFloatRight) {
-          // nav.css not loaded yet, retry shortly
-          setTimeout(runInitialSlider, 300);
-          return;
-        }
-      }
-
-      initialSliderSet = true;
-      setInitialSlider();
-      window.removeEventListener('load', runInitialSlider);
-    }
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(runInitialSlider);
-    }
-    window.addEventListener('load', runInitialSlider);
-    setTimeout(runInitialSlider, 500);
-
-    window.addEventListener('resize', function() {
-      var active = getActiveLink();
-      if (active) {
-        var savedTransition = slider.style.transition;
-        slider.style.transition = 'none';
-        moveSliderTo(active);
-        slider.offsetHeight; // force reflow
-        slider.style.transition = savedTransition;
-      }
-    });
-
-    if (document.fonts) {
-      document.fonts.addEventListener('loadingdone', function() {
-        var active = getActiveLink();
-        if (active) moveSliderTo(active);
-      });
-    }
+    slider.style.transform = `translateX(${link.offsetLeft}px)`;
+    slider.style.width = `${link.offsetWidth}px`;
+    slider.style.opacity = 1;
   }
 
-  // ============================================================
-  // 2. Navigation blur background (desktop + mobile unified)
-  // ============================================================
-  function initNavBlur() {
-    var existing = document.getElementById('mobileNavBlur');
-    if (existing) return;
+  // Re-measure after fonts load and on layout changes, without sliding on resize.
+  function alignSlider() {
+    slider.classList.remove('ready');
+    slideTo(currentLink());
+    slider.getBoundingClientRect();
+    slider.classList.add('ready');
+  }
+  links.querySelectorAll('a').forEach(link => {
+    link.addEventListener('mouseenter', () => slideTo(link));
+    link.addEventListener('focus', () => slideTo(link));
+  });
+  links.addEventListener('mouseleave', () => slideTo(currentLink()));
+  links.addEventListener('focusout', () => slideTo(currentLink()));
+  alignSlider();
+  document.fonts.ready.then(alignSlider);
+  window.addEventListener('resize', alignSlider);
 
-    var blur = document.createElement('div');
-    blur.id = 'mobileNavBlur';
-    document.body.insertBefore(blur, document.body.firstChild);
+  function updateScrollControls() {
+    header.classList.toggle('scrolled', window.scrollY > 4);
+    brand.classList.toggle('visible', profile.getBoundingClientRect().bottom < 50);
+    backTop.classList.toggle('visible', window.scrollY > 360 &&
+      window.scrollY + window.innerHeight < root.scrollHeight - 70);
+  }
+  window.addEventListener('scroll', updateScrollControls, { passive: true });
+  window.addEventListener('resize', updateScrollControls);
+  window.addEventListener('load', updateScrollControls);
 
-    var myLinks = document.getElementById('myLinks');
-
-    // Override myFunction to use height transition (syncs with blur layer)
-    window.myFunction = function() {
-      var x = document.getElementById('myLinks');
-      var icon = document.querySelector('.topnav a.icon');
-      if (!x || !icon) return;
-
-      if (x.classList.contains('open')) {
-        // Collapse
-        var currentHeight = x.scrollHeight;
-        x.style.height = currentHeight + 'px';
-        x.offsetHeight; // force reflow
-        requestAnimationFrame(function() {
-          x.style.height = '0px';
-          x.classList.remove('open');
-          if (blur) blur.style.height = '48px';
-        });
-        icon.classList.remove('active');
-        icon.setAttribute('aria-expanded', 'false');
-      } else {
-        // Expand
-        x.classList.add('open');
-        var targetHeight = x.scrollHeight;
-        x.style.height = targetHeight + 'px';
-        if (blur) blur.style.height = (48 + targetHeight) + 'px';
-        icon.classList.add('active');
-        icon.setAttribute('aria-expanded', 'true');
-      }
-    };
-
-    // Helper: close mobile menu if open
-    function closeMobileMenu() {
-      var x = document.getElementById('myLinks');
-      var icon = document.querySelector('.topnav a.icon');
-      if (!x || !x.classList.contains('open')) return;
-      var currentHeight = x.scrollHeight;
-      x.style.height = currentHeight + 'px';
-      x.offsetHeight; // force reflow
-      requestAnimationFrame(function() {
-        x.style.height = '0px';
-        x.classList.remove('open');
-        if (blur) blur.style.height = '48px';
-      });
-      if (icon) icon.classList.remove('active');
+  menu.addEventListener('click', () => menu.setAttribute('aria-expanded', !expanded(menu)));
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) menu.setAttribute('aria-expanded', false);
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) menu.setAttribute('aria-expanded', false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded(menu)) {
+      menu.setAttribute('aria-expanded', false);
+      menu.focus();
     }
+  });
 
-    // Click outside to close
-    document.addEventListener('click', function(e) {
-      var x = document.getElementById('myLinks');
-      var icon = document.querySelector('.topnav a.icon');
-      if (!x || !x.classList.contains('open')) return;
-      if (x.contains(e.target) || (icon && icon.contains(e.target))) return;
-      closeMobileMenu();
-    });
-
-    // Scroll or swipe to close
-    window.addEventListener('scroll', closeMobileMenu, { passive: true });
-    document.addEventListener('touchmove', closeMobileMenu, { passive: true });
-
-    // Clean up inline height after transition completes
-    if (myLinks) {
-      myLinks.addEventListener('transitionend', function(e) {
-        if (e.propertyName === 'height' && myLinks.classList.contains('open')) {
-          myLinks.style.height = 'auto';
-        }
-      });
+  async function copyCitation(button) {
+    const pre = button.closest('.citation').querySelector('pre');
+    const label = button.querySelector('span');
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      label.textContent = 'Copied!';
+    } catch {
+      // Leave the text selected for manual copying when clipboard access is blocked.
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = document.execCommand('copy') ? 'Copied!' : 'Text selected';
     }
+    setTimeout(() => { label.textContent = 'Copy'; }, 1800);
   }
 
-  // ============================================================
-  // 3. SPA-style page navigation
-  // ============================================================
-  function initSpaNav() {
-    if (!window.fetch) return;
-
-    var isNavigating = false;
-    var currentController = null;
-    var navSequence = 0;
-    var spinnerShowTimer = null;
-    var section = document.querySelector('section');
-    if (!section) return;
-
-    function typesetMathJax(target) {
-      if (!window.MathJax) {
-        // The source layout did not load MathJax; load it dynamically now.
-        window.MathJax = {
-          tex: {
-            inlineMath: [['$', '$'], ['\\(', '\\)']],
-            displayMath: [['$$', '$$'], ['\\[', '\\]']]
-          },
-          startup: {
-            pageReady: function() {
-              return MathJax.startup.defaultPageReady().then(function() {
-                if (MathJax.typesetPromise) {
-                  MathJax.typesetPromise([target]).catch(function(err) {
-                    console.error('MathJax typeset failed:', err);
-                  });
-                }
-              });
-            }
-          }
-        };
-        var script = document.createElement('script');
-        script.id = 'MathJax-script';
-        script.async = true;
-        script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
-        document.head.appendChild(script);
-        return;
+  // Keep the original image URL available for new tabs and non-JS browsers.
+  if (viewer.showModal) {
+    const frame = viewer.querySelector('.figure-frame');
+    const zoom = viewer.querySelector('.figure-zoom');
+    main.addEventListener('click', event => {
+      const link = event.target.closest('.figure-link');
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const image = link.querySelector('img').cloneNode();
+      image.loading = 'eager';
+      viewer.querySelector('h2').textContent = link.closest('.paper').querySelector('h3').textContent.trim();
+      viewer.querySelector('a').href = link.href;
+      zoom.setAttribute('aria-pressed', 'false');
+      zoom.replaceChildren(image);
+      viewer.showModal();
+    });
+    zoom.addEventListener('click', event => {
+      const magnify = zoom.getAttribute('aria-pressed') !== 'true';
+      const bounds = zoom.getBoundingClientRect();
+      // Center the tapped detail, or the middle of the image for keyboard users.
+      const x = event.detail ? (event.clientX - bounds.left) / bounds.width : .5;
+      const y = event.detail ? (event.clientY - bounds.top) / bounds.height : .5;
+      zoom.setAttribute('aria-pressed', magnify);
+      if (magnify) {
+        frame.scrollLeft = x * zoom.offsetWidth - frame.clientWidth / 2;
+        frame.scrollTop = y * zoom.offsetHeight - frame.clientHeight / 2;
       }
+    });
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => { if (!viewer.open) zoom.replaceChildren(); });
+    window.addEventListener('popstate', () => viewer.close());
+  }
 
-      function runTypeset() {
-        if (window.MathJax.typesetPromise) {
-          window.MathJax.typesetPromise([target]).catch(function(err) {
-            console.error('MathJax typeset failed:', err);
-          });
+  function filterPapers(topic, animate = false) {
+    main.querySelectorAll('.papers[aria-labelledby]').forEach(list => {
+      let matches = 0;
+      list.querySelectorAll('.publication').forEach(paper => {
+        paper.hidden = !!topic && !paper.dataset.topics.split(',').includes(topic);
+        if (!paper.hidden) matches++;
+      });
+      list.hidden = !matches;
+      const heading = document.getElementById(list.getAttribute('aria-labelledby'));
+      if (heading) heading.hidden = !matches;
+      if (matches && animate && !reducedMotion.matches) {
+        list.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      }
+    });
+    updateScrollControls();
+  }
+
+  function restoreTopic() {
+    const select = main.querySelector('.topic-filter select');
+    if (!select) return;
+    const topic = new URLSearchParams(location.search).get('topic') || '';
+    select.value = topic === 'reinforcement-learning' ? 'rl-vla' : topic === 'llms' ? 'llms-agents' : topic;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
+    filterPapers(select.value);
+  }
+
+  main.addEventListener('change', event => {
+    if (!event.target.matches('.topic-filter select')) return;
+    const topic = event.target.value;
+    filterPapers(topic, true);
+    const url = new URL(location.href);
+    if (topic) url.searchParams.set('topic', topic);
+    else url.searchParams.delete('topic');
+    history.replaceState(history.state, '', url);
+  });
+
+  main.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('.copy-btn')) return copyCitation(button);
+    if (!button.matches('.news-toggle, .citation-toggle')) return;
+    button.setAttribute('aria-expanded', !expanded(button));
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    panel.classList.toggle('open', expanded(button));
+    panel.inert = !expanded(button);
+  });
+
+  function prepareContent() {
+    main.querySelectorAll('.reveal').forEach(panel => { panel.inert = true; });
+    restoreTopic();
+    window.initCarousels?.();
+    updateScrollControls();
+    main.querySelectorAll('table').forEach(table => {
+      const container = document.createElement('div');
+      container.className = 'table-wrapper';
+      table.before(container);
+      container.append(table);
+    });
+
+    if (!main.querySelector('article')) return;
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
         }
-      }
-
-      if (window.MathJax.startup && window.MathJax.startup.promise) {
-        window.MathJax.startup.promise.then(runTypeset).catch(function(err) {
-          console.error('MathJax startup failed:', err);
-        });
-      } else {
-        runTypeset();
-      }
-    }
-
-    function initAutoplayVideos() {
-      var videos = document.querySelectorAll('video[autoplay]');
-      for (var i = 0; i < videos.length; i++) {
-        var video = videos[i];
-        video.load();
-        var playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(function(err) {
-            console.log('Autoplay prevented:', err);
-          });
-        }
-      }
-    }
-
-    function wrapTables() {
-      var tables = document.querySelectorAll('table');
-      for (var i = 0; i < tables.length; i++) {
-        var table = tables[i];
-        if (table.parentNode && table.parentNode.classList.contains('table-wrapper')) continue;
-        var wrapper = document.createElement('div');
-        wrapper.className = 'table-wrapper';
-        table.parentNode.insertBefore(wrapper, table);
-        wrapper.appendChild(table);
-      }
-    }
-
-    var spinner = document.getElementById('page-spinner');
-    if (!spinner) {
-      spinner = document.createElement('div');
-      spinner.id = 'page-spinner';
-      spinner.setAttribute('aria-hidden', 'true');
-      var ring = document.createElement('div');
-      ring.className = 'spinner-ring';
-      spinner.appendChild(ring);
-      document.body.appendChild(spinner);
-    }
-
-    function updateSpinnerPosition() {
-      if (!spinner || !section) return;
-      var rect = section.getBoundingClientRect();
-      var viewHeight = window.innerHeight;
-      var viewWidth = window.innerWidth;
-
-      var top = Math.max(rect.top, 0);
-      var left = Math.max(rect.left, 0);
-      var bottom = Math.min(rect.bottom, viewHeight);
-      var right = Math.min(rect.right, viewWidth);
-
-      var width = Math.max(right - left, 0);
-      var height = Math.max(bottom - top, 0);
-
-      spinner.style.top = top + 'px';
-      spinner.style.left = left + 'px';
-      spinner.style.width = width + 'px';
-      spinner.style.height = height + 'px';
-    }
-
-    function onSpinnerResize() {
-      updateSpinnerPosition();
-    }
-
-    function onSpinnerScroll() {
-      updateSpinnerPosition();
-    }
-
-    function showSpinner() {
-      if (spinnerShowTimer) {
-        clearTimeout(spinnerShowTimer);
-      }
-      spinnerShowTimer = setTimeout(function() {
-        updateSpinnerPosition();
-        spinner.classList.add('visible');
-        window.addEventListener('resize', onSpinnerResize, { passive: true });
-        window.addEventListener('scroll', onSpinnerScroll, { passive: true });
-        spinnerShowTimer = null;
-      }, 1000);
-    }
-
-    function hideSpinner() {
-      if (spinnerShowTimer) {
-        clearTimeout(spinnerShowTimer);
-        spinnerShowTimer = null;
-      }
-      spinner.classList.remove('visible');
-      window.removeEventListener('resize', onSpinnerResize);
-      window.removeEventListener('scroll', onSpinnerScroll);
-    }
-
-    function shouldInterceptLink(href) {
-      if (!href) return false;
-      if (href.indexOf('http') === 0 || href.indexOf('//') === 0) return false;
-      if (href.indexOf('#') === 0) return false;
-      if (href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return false;
-      if (href.indexOf('javascript:') === 0) return false;
-      if (/\.(pdf|png|jpg|jpeg|gif|svg|zip|doc|docx|xls|xlsx)$/i.test(href)) return false;
-      return true;
-    }
-
-    function extractContent(html) {
-      var parser = new DOMParser();
-      var doc = parser.parseFromString(html, 'text/html');
-
-      var newSection = doc.querySelector('section');
-      if (!newSection) return null;
-
-      var titleEl = doc.querySelector('title');
-
-      return {
-        html: newSection.innerHTML,
-        title: titleEl ? titleEl.textContent : document.title
       };
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+      document.head.append(script);
+    } else if (window.MathJax.typesetPromise) {
+      MathJax.typesetPromise([main]);
     }
+  }
+  prepareContent();
 
-    function findBestMatchLink(pathname, links) {
-      var cleanPath = pathname.replace(/\/$/, '') || '/';
-      var bestMatch = null;
-      var bestMatchLength = 0;
-      for (var i = 0; i < links.length; i++) {
-        var href = links[i].getAttribute('href');
-        if (!href) continue;
-        var absUrl = new URL(href, window.location.href).pathname;
-        var cleanHref = absUrl.replace(/\/$/, '') || '/';
-        if (cleanPath === cleanHref) {
-          return links[i];
-        }
-        if (cleanHref !== '/' && cleanPath.indexOf(cleanHref + '/') === 0) {
-          if (cleanHref.length > bestMatchLength) {
-            bestMatch = links[i];
-            bestMatchLength = cleanHref.length;
-          }
-        }
+  // Keep the header mounted across internal page changes. Normal links remain
+  // available for downloads, fragments, new tabs and browsers without fetch.
+  if (!window.fetch || !window.AbortController) return;
+  let pending;
+  let currentPath = location.pathname;
+
+  async function navigate(url, push) {
+    pending?.abort();
+    const controller = new AbortController();
+    pending = controller;
+    main.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(response.status);
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (controller.signal.aborted) return;
+      const next = doc.querySelector('main');
+      if (!next) throw new Error('Missing page content');
+
+      // Keep the old page readable while fetching. Only fade the content column
+      // once the new document is ready, and discard superseded requests.
+      main.classList.add('changing');
+      await Promise.allSettled(main.getAnimations().map(animation => animation.finished));
+      if (controller.signal.aborted) return;
+
+      window.MathJax?.typesetClear?.([main]);
+      if (push) history.pushState(null, '', response.url);
+      currentPath = location.pathname;
+      document.title = doc.title;
+      document.querySelector('link[rel="canonical"]').href = doc.querySelector('link[rel="canonical"]').href;
+      document.querySelector('meta[name="description"]').content = doc.querySelector('meta[name="description"]').content;
+
+      const active = doc.querySelector('#menu [aria-current]')?.getAttribute('href');
+      links.querySelectorAll('a').forEach(link => {
+        if (link.getAttribute('href') === active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      slideTo(currentLink());
+      if (viewer.open) viewer.close();
+      main.replaceChildren(...next.childNodes);
+      prepareContent();
+      main.focus({ preventScroll: true });
+      if (push) window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    } catch (error) {
+      if (!controller.signal.aborted) location.assign(url);
+    } finally {
+      if (pending === controller) {
+        main.classList.remove('changing');
+        main.removeAttribute('aria-busy');
+        pending = null;
       }
-      return bestMatch;
     }
-
-    function updateActiveNavForPath(pathname) {
-      var topnav = document.querySelector('.topnav');
-      if (!topnav) return;
-      var slider = topnav.querySelector('.nav-slider');
-      if (!slider) return;
-      var links = topnav.querySelectorAll('#myLinks a.normal, #myLinks a.right');
-      var bestMatch = findBestMatchLink(pathname, links);
-      if (bestMatch) {
-        var parentRect = topnav.getBoundingClientRect();
-        var rect = bestMatch.getBoundingClientRect();
-        slider.style.transform = 'translateX(' + (rect.left - parentRect.left) + 'px)';
-        slider.style.width = rect.width + 'px';
-        slider.style.opacity = '1';
-        for (var i = 0; i < links.length; i++) {
-          links[i].classList.remove('slider-active');
-        }
-        bestMatch.classList.add('slider-active');
-      }
-    }
-
-    function updateActiveNav() {
-      updateActiveNavForPath(window.location.pathname);
-    }
-
-    function updateLastModifiedDate() {
-      var el = document.getElementById('last-update-date');
-      if (!el) return;
-      var monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-      var modiDate = new Date(document.lastModified);
-      el.textContent = modiDate.getDate() + ". " + monthNames[modiDate.getMonth()] + " " + modiDate.getFullYear();
-    }
-
-    function navigateTo(href, pushHistory, isHistoryNav) {
-      var absUrl = new URL(href, window.location.href).href;
-      var currentUrl = window.location.href;
-
-      // For normal clicks, skip if already on the same URL.
-      // For history navigation (back/forward), the URL has already changed,
-      // so we must always update the section content.
-      if (!isHistoryNav && absUrl === currentUrl) {
-        return;
-      }
-
-      // Abort any in-flight navigation so the latest click wins
-      if (window.AbortController && currentController) {
-        currentController.abort();
-      }
-      currentController = window.AbortController ? new AbortController() : null;
-      navSequence++;
-      var mySeq = navSequence;
-
-      isNavigating = true;
-
-      // Update navigation bar to the target page immediately
-      updateActiveNavForPath(new URL(href, window.location.href).pathname);
-
-      // Fade out current content and show spinner if loading lingers
-      section.style.transition = 'opacity 0.15s ease';
-      section.style.opacity = '0';
-      showSpinner();
-
-      var fetchOptions = {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-      };
-      if (currentController) {
-        fetchOptions.signal = currentController.signal;
-      }
-
-      fetch(href, fetchOptions)
-        .then(function(response) {
-          if (mySeq !== navSequence) return null;
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          return response.text();
-        })
-        .then(function(html) {
-          if (mySeq !== navSequence) return;
-          if (!html) return;
-          var result = extractContent(html);
-          if (!result) {
-            window.location.href = href;
-            return;
-          }
-
-          setTimeout(function() {
-            if (mySeq !== navSequence) return;
-
-            // Clear any existing MathJax typesetting before replacing content
-            if (window.MathJax && window.MathJax.typesetClear) {
-              MathJax.typesetClear([section]);
-            }
-
-            section.innerHTML = result.html;
-            document.title = result.title;
-            section.style.opacity = '1';
-
-            // Wrap wide tables for horizontal scrolling on narrow screens
-            wrapTables();
-
-            if (pushHistory !== false) {
-              window.history.pushState({ spaUrl: href }, result.title, href);
-            }
-
-            updateActiveNav();
-            updateLastModifiedDate();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            // Re-run MathJax on the newly inserted content
-            typesetMathJax(section);
-
-            // Re-initialize carousels after SPA navigation
-            if (typeof window.initCarousels === 'function') {
-              window.initCarousels();
-            }
-
-            // Re-trigger autoplay videos after SPA navigation
-            initAutoplayVideos();
-
-            hideSpinner();
-            isNavigating = false;
-            currentController = null;
-          }, 150);
-        })
-        .catch(function(err) {
-          if (err && err.name === 'AbortError') return;
-          if (mySeq !== navSequence) return;
-          hideSpinner();
-          isNavigating = false;
-          currentController = null;
-          window.location.href = href;
-        });
-    }
-
-    document.addEventListener('click', function(e) {
-      var target = e.target;
-      while (target && target.tagName !== 'A') {
-        target = target.parentElement;
-      }
-      if (!target) return;
-
-      var href = target.getAttribute('href');
-
-      // Close mobile menu when clicking any link inside the navigation
-      var myLinks = document.getElementById('myLinks');
-      if (myLinks && myLinks.contains(target)) {
-        var icon = document.querySelector('.topnav a.icon');
-        var blur = document.getElementById('mobileNavBlur');
-        if (myLinks.classList.contains('open')) {
-          var currentHeight = myLinks.scrollHeight;
-          myLinks.style.height = currentHeight + 'px';
-          myLinks.offsetHeight; // force reflow
-          requestAnimationFrame(function() {
-            myLinks.style.height = '0px';
-            myLinks.classList.remove('open');
-            if (blur) blur.style.height = '48px';
-          });
-          if (icon) icon.classList.remove('active');
-        }
-      }
-
-      if (!shouldInterceptLink(href)) return;
-
-      e.preventDefault();
-      navigateTo(href, true);
-    });
-
-    window.addEventListener('popstate', function(e) {
-      if (e.state && e.state.spaUrl) {
-        navigateTo(e.state.spaUrl, false, true);
-      } else {
-        window.location.reload();
-      }
-    });
-
-    if (!window.history.state) {
-      window.history.replaceState({ spaUrl: window.location.href }, document.title);
-    }
-
-    // Set initial date on page load
-    updateLastModifiedDate();
-
-    // Wrap wide tables for horizontal scrolling on narrow screens
-    wrapTables();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      initNavSlider();
-      initNavBlur();
-      initSpaNav();
-    });
-  } else {
-    initNavSlider();
-    initNavBlur();
-    initSpaNav();
-  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || url.hash || /\.[^/]+$/.test(url.pathname)) return;
+    event.preventDefault();
+    if (url.href === location.href) {
+      pending?.abort();
+      window.scrollTo({ top: 0 });
+    } else {
+      navigate(url, true);
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    pending?.abort();
+    if (location.pathname !== currentPath) navigate(location.href, false);
+    else restoreTopic();
+  });
 })();

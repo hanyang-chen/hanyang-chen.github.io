@@ -1,5 +1,28 @@
 main:
+  - key: drrlight
+    topics: [RL & VLA, Transportation]
+    title: "DRRLight: Dual Residual-Guided Reinforcement Learning for Phase-Duration Joint Traffic Signal Control"
+    authors: Yang Jiang, Shengnan Guo, <strong>Hanyang Chen</strong>, Tiankuo Li, Yan Lin, Youfang Lin, Huaiyu Wan
+    conference_short: IEEE TMC
+    year: 2026
+    conference: IEEE Transactions on Mobile Computing <strong>(TMC)</strong>, 2026.
+    pdf: https://ieeexplore.ieee.org/document/11812642
+    code: https://github.com/YangJiangDev/DRRLight
+    bibtex: |
+      @article{jiang2026drrlight,
+        title={{DRRLight}: Dual Residual-Guided Reinforcement Learning for Phase-Duration Joint Traffic Signal Control},
+        author={Jiang, Yang and Guo, Shengnan and Chen, Hanyang and Li, Tiankuo and Lin, Yan and Lin, Youfang and Wan, Huaiyu},
+        journal={IEEE Transactions on Mobile Computing},
+        year={2026},
+        pages={1--18},
+        doi={10.1109/TMC.2026.3756999}
+      }
+    image: /assets/pub/img/drrlight.png
+    image_size: [2230, 838]
+    image_alt: "DRRLight architecture. A dual residual corrector refines the base phase and duration decisions, and a Shapley-based reward measures each component’s contribution."
+
   - key: gui
+    topics: [LLMs & Agents]
     title: "AndroidReality: How Far Are Mobile Agents from the Real World?"
     authors: Xiaoou Liu, Longchao Da, <strong>Hanyang Chen</strong>, Yuan Ling, Hua Wei
     conference_short: NeurIPS 2026
@@ -14,8 +37,10 @@ main:
         year={2026}
       }
     image: /assets/pub/img/gui.png
+    image_size: [3033, 1690]
 
   - key: one-prompt-does-not-fit-all
+    topics: [LLMs & Agents]
     title: "One Prompt Does Not Fit All: Self-Meta-Evolve for Personalized Information Extraction"
     authors: Hongliang Li, Lu Wang, Yong Xu, <strong>Hanyang Chen</strong>, Zhitao Hou, Xiaoting Qin, Song Ge, Qingwei Lin, Dongmei Zhang
     conference_short: AACL-IJCNLP 2026
@@ -30,8 +55,10 @@ main:
         year={2026}
       }
     image: /assets/pub/img/one-prompt-does-not-fit-all.png
+    image_size: [2607, 1341]
 
   - key: diverse-reasoning-paths
+    topics: [RL & VLA, LLMs & Agents]
     title: "Diverse Reasoning Paths Matter: Symbolic Equivalence Augmentation for Enhancing RL Exploration"
     authors: Xiaoou Liu, Tiejin Chen, <strong>Hanyang Chen</strong>, Yuan Ling, Hua Wei
     conference_short: AACL-IJCNLP 2026
@@ -46,8 +73,10 @@ main:
         year={2026}
       }
     image: /assets/pub/img/diverse-reasoning-paths.png
+    image_size: [2639, 1260]
 
   - key: dadiff
+    topics: [RL & VLA]
     title: "DADiff: Diffusion-Driven Cross-Domain Policy Adaptation for Reinforcement Learning"
     authors: <strong>Hanyang Chen</strong>, Anirudh Satheesh, Longchao Da, Hua Wei
     conference_short: IROS 2026
@@ -63,8 +92,10 @@ main:
         year={2026}
       }
     image: /assets/pub/img/dadiff.jpg
+    image_size: [1617, 1142]
 
   - key: under-cali
+    topics: [Time Series]
     title: "Online Irregular Multivariate Time Series Forecasting via Uncertainty-Driven Dual-Expert Calibration"
     authors: Haonan Wen, <strong>Hanyang Chen</strong>, Songhe Feng
     conference_short: KDD 2026
@@ -80,27 +111,32 @@ main:
         year={2026}
       }
     image: /assets/pub/img/under-cali.jpg
+    image_size: [2631, 903]
 
   - key: proactive-xlight
+    topics: [RL & VLA, Transportation]
     title: "Proactive-XLight: Proactive Traffic Signal Control with Pluggable and Reliable Traffic Prediction"
     authors: Yang Jiang, Shengnan Guo, <strong>Hanyang Chen</strong>, Xiaowei Mao, Youfang Lin, Huaiyu Wan
     conference_short: IEEE TMC
+    year: 2025
     conference: IEEE Transactions on Mobile Computing <strong>(TMC)</strong>, 2025.
     pdf: https://ieeexplore.ieee.org/document/11045885
     code: https://github.com/YangJiangDev/Proactive-XLight
     bibtex: |
       @article{jiang2025proactive,
-        title={Proactive-XLight: Proactive Traffic Signal Control With Pluggable and Reliable Traffic Prediction}, 
+        title={Proactive-XLight: Proactive Traffic Signal Control With Pluggable and Reliable Traffic Prediction},
         author={Jiang, Yang and Guo, Shengnan and Chen, Hanyang and Mao, Xiaowei and Lin, Youfang and Wan, Huaiyu},
-        journal={IEEE Transactions on Mobile Computing}, 
+        journal={IEEE Transactions on Mobile Computing},
         year={2025},
         volume={24},
         number={11},
         pages={11465-11479},
       }
     image: /assets/pub/img/proactive-xlight.jpg
+    image_size: [854, 338]
 
   - key: difflight
+    topics: [RL & VLA, Transportation]
     title: "DiffLight: A Partial Rewards Conditioned Diffusion Model for Traffic Signal Control with Missing Data"
     authors: <strong>Hanyang Chen</strong>, Yang Jiang, Shengnan Guo, Xiaowei Mao, Youfang Lin, Huaiyu Wan
     conference_short: NeurIPS 2024
@@ -119,11 +155,14 @@ main:
       }
     notes: Spotlight Paper
     image: /assets/pub/img/difflight.jpg
+    image_size: [854, 352]
 
   - key: taxi-sharing
+    topics: [Transportation]
     title: "Taxi-Sharing Matching Equilibrium Under Peer-Passenger Incentive Mechanism"
     authors: Zixuan Peng, Lin Cui, Zhiwei Guo, <strong>Hanyang Chen</strong>, Liying Wei
     conference_short: JSCUT
+    year: 2024
     conference: Journal of South China University of Technology (Natural Science Edition), 2024.
     pdf: https://www.sciopen.com/article/10.12141/j.issn.1000-565X.230158
     bibtex: |
@@ -138,3 +177,4 @@ main:
         publisher={华南理工大学学报编辑部}
       }
     image: /assets/pub/img/taxi-sharing.png
+    image_size: [719, 480]

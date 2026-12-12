@@ -1,0 +1,33 @@
+<aside class="profile" aria-label="Profile">
+  {% if site.avatar %}
+  <a class="portrait" href="{{ '/' | relative_url }}" aria-label="Home">
+    <img src="{{ site.avatar | relative_url }}" width="1254" height="1254" alt="{{ site.title }}" fetchpriority="high">
+  </a>
+  {% endif %}
+  <div class="identity">
+    <a id="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    {% if site.position %}<div class="position">{{ site.position }}</div>{% endif %}
+    {% if site.affiliation_link %}
+    <a href="{{ site.affiliation_link }}">{{ site.affiliation }}</a>
+    {% else %}
+    <div>{{ site.affiliation }}</div>
+    {% endif %}
+    {% if site.email %}<a class="email" href="mailto:{{ site.email | replace: ' [at] ', '&#64;' }}">{% include icon.html name="mail" %}{{ site.email }}</a>{% endif %}
+    <div class="contacts">
+      {% if site.google_scholar %}
+      <a href="{{ site.google_scholar }}" title="Google Scholar" aria-label="Google Scholar">{% include icon.html name="scholar" %}</a>
+      {% endif %}
+      {% if site.cv_link %}
+      <a href="{{ site.cv_link }}" title="Curriculum vitae (PDF)" aria-label="Curriculum vitae (PDF)">CV</a>
+      {% endif %}
+      {% if site.github_link %}
+      <a href="{{ site.github_link }}" title="GitHub" aria-label="GitHub">{% include icon.html name="github" %}</a>
+      {% endif %}
+      {% if site.linkedin %}
+      <a href="{{ site.linkedin }}" title="LinkedIn" aria-label="LinkedIn">{% include icon.html name="linkedin" %}</a>
+      {% endif %}
+      {% if site.twitter %}<a href="{{ site.twitter }}">X</a>{% endif %}
+      {% if site.bluesky %}<a href="{{ site.bluesky }}">Bluesky</a>{% endif %}
+    </div>
+  </div>
+</aside>

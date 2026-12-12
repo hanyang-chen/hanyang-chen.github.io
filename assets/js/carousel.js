@@ -1,69 +1,35 @@
-(function() {
+(() => {
   'use strict';
 
   function initCarousel(carousel) {
-    if (carousel.getAttribute('data-initialized') === 'true') return;
-    carousel.setAttribute('data-initialized', 'true');
-
-    var container = carousel.querySelector('.hc-track-container');
-    var prevBtn = carousel.querySelector('.hc-prev');
-    var nextBtn = carousel.querySelector('.hc-next');
-    if (!container) return;
-
-    function scrollByOffset(offset) {
-      container.scrollBy({ left: offset, behavior: 'smooth' });
-    }
+    if (carousel.dataset.initialized) return;
+    carousel.dataset.initialized = 'true';
+    const track = carousel.querySelector('.hc-track-container');
+    const previous = carousel.querySelector('.hc-prev');
+    const next = carousel.querySelector('.hc-next');
 
     function updateButtons() {
-      var maxScroll = container.scrollWidth - container.clientWidth;
-      if (prevBtn) prevBtn.disabled = container.scrollLeft <= 1;
-      if (nextBtn) nextBtn.disabled = maxScroll <= 1 || container.scrollLeft >= maxScroll - 1;
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
     }
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function() {
-        scrollByOffset(-container.clientWidth * 0.8);
-      });
+    function step(direction) {
+      const gap = parseFloat(getComputedStyle(track).columnGap);
+      const width = track.firstElementChild.getBoundingClientRect().width;
+      track.scrollBy({ left: direction * (width + gap) });
     }
 
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function() {
-        scrollByOffset(container.clientWidth * 0.8);
-      });
-    }
-
-    container.addEventListener('scroll', updateButtons, { passive: true });
-
-    var resizeTimer = null;
-    window.addEventListener('resize', function() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(updateButtons, 150);
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    carousel.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
     });
-
-    carousel.setAttribute('tabindex', '0');
-    carousel.addEventListener('keydown', function(e) {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        scrollByOffset(-container.clientWidth * 0.8);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        scrollByOffset(container.clientWidth * 0.8);
-      }
-    });
-
+    new ResizeObserver(updateButtons).observe(track);
     updateButtons();
   }
 
-  window.initCarousels = function() {
-    var carousels = document.querySelectorAll('.hc-carousel');
-    carousels.forEach(function(carousel) {
-      initCarousel(carousel);
-    });
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', window.initCarousels);
-  } else {
-    window.initCarousels();
-  }
+  window.initCarousels = () => document.querySelectorAll('.hc-carousel').forEach(initCarousel);
 })();

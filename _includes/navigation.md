@@ -1,9 +1,20 @@
-<div class="nav-slider"></div>
-{% for link in site.data.navigation.main %}
-  {% if link.right %}
-    <a class="normal right" href="/{{ link.url }}">{{ link.title }}</a>
-    {% else %}
-    <a class="normal" href="/{{ link.url }}">{{ link.title }}</a>
-  {% endif %}
-{% endfor %}
-
+<header class="site-header">
+  <div class="wrap masthead">
+    <button class="menu-toggle" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="menu">
+      {% include icon.html name="menu" %}{% include icon.html name="close" %}
+    </button>
+    <nav id="menu" aria-label="Main">
+      <div class="menu-links">
+        <span class="nav-slider" aria-hidden="true"></span>
+        {% for link in site.data.navigation.main reversed %}
+        {% assign path = link.url | prepend: '/' %}
+        <a href="{{ path | relative_url }}"{% if page.url == path or path != '/' and page.url contains path %} aria-current="page"{% endif %}><span>{{ link.title }}</span></a>
+        {% endfor %}
+      </div>
+    </nav>
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }} home">{{ site.title }}</a>
+    <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch color theme">
+      {% include icon.html name="moon" %}{% include icon.html name="sun" %}
+    </button>
+  </div>
+</header>

@@ -1,39 +1,12 @@
-<h2 style="margin: 60px 0px 10px;">Blogs</h2>
+<h1>Blogs</h1>
 
-{% if site.blogs.size == 0 %}
-
-<p style="color: #777; font-style: italic; margin-top: 20px;">Coming soon...</p>
-
-{% else %}
-
-<div class="cv-section">
-  <ul class="cv-list">
-  {% assign sorted_blogs = site.blogs | sort: 'date' | reverse %}
-  {% for post in sorted_blogs %}
-    <li class="cv-item">
-      <div class="cv-item-left">
-        <div class="cv-item-title">
-          <a href="{{ post.url }}">{{ post.title }}</a>
-        </div>
-        {% if post.venue or post.authors %}
-        <div class="cv-item-meta" style="margin: 2px 0 4px;">
-          <strong>{% if post.venue %}{{ post.venue }}{% endif %}{% if post.venue and post.authors %} | {% endif %}{% if post.authors %}{{ post.authors }}{% endif %}</strong>
-        </div>
-        {% endif %}
-        <div class="cv-item-sub">
-          {% if post.summary %}
-            {{ post.summary | strip_html }}
-          {% elsif post.excerpt %}
-            {{ post.excerpt | strip_html | truncatewords: 30 }}
-          {% else %}
-            {{ post.content | strip_html | truncatewords: 30 }}
-          {% endif %}
-        </div>
-      </div>
-      <div class="cv-item-right">{{ post.date | date: "%b %d, %Y" }}</div>
-    </li>
+{% assign posts = site.blogs | sort: 'date' | reverse %}
+{% if posts.size > 0 %}
+<ul class="post-list">
+  {% for post in posts %}
+    <li>{% include post-link.html post=post %}</li>
   {% endfor %}
-  </ul>
-</div>
-
+</ul>
+{% else %}
+<p>Coming soon...</p>
 {% endif %}

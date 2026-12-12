@@ -1,6 +1,7 @@
 main:
 
   - key: sv-training
+    topics: [LLMs & Agents]
     title: "Steering the Teacher: Improving On-Policy Self-Distillation for Thinking Models"
     authors: Tiejin Chen, Xiaoou Liu, <strong>Hanyang Chen</strong>, Hua Wei
     conference_short: arXiv
@@ -15,8 +16,10 @@ main:
         year={2026}
       }
     image: /assets/pub/img/sv-opd.png
+    image_size: [2650, 1209]
 
   - key: mvla
+    topics: [RL & VLA]
     title: "Beyond English: Uncovering the Multilingual Gap in Vision-Language-Action Models"
     authors: <strong>Hanyang Chen</strong>, Hongliang Li, Jiarui Cao, Yang Li, Yang Jiang, Haonan Wen, Kaiyu Huang, Shengnan Guo, Huaiyu Wan
     conference_short: arXiv
@@ -32,3 +35,4 @@ main:
         year={2026}
       }
     image: /assets/pub/img/mpca.jpg
+    image_size: [854, 463]
