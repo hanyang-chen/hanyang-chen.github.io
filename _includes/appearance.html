@@ -4,30 +4,37 @@
     const root = document.documentElement;
     root.classList.add('js');
     const darkMode = window.matchMedia('(prefers-color-scheme: dark)');
-    const systemTheme = () => darkMode.matches ? 'dark' : 'light';
-    let override;
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark' || saved === 'light') override = saved;
-    } catch {}
 
-    function applyTheme() {
-      root.dataset.theme = override || systemTheme();
-      document.querySelector('.theme-toggle')?.setAttribute('aria-pressed', root.dataset.theme === 'dark');
+    function applyTheme(dark) {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('.theme-toggle')?.setAttribute('aria-pressed', dark);
     }
-    applyTheme();
-    darkMode.addEventListener('change', applyTheme);
+    const syncTheme = () => applyTheme(darkMode.matches);
+    syncTheme();
+    darkMode.addEventListener('change', syncTheme);
+
+    // Keep a manual choice across short app switches and back/forward restores.
+    const backgroundLimit = 30 * 60 * 1000;
+    let hiddenAt = null;
+    function markHidden() {
+      if (hiddenAt === null) hiddenAt = Date.now();
+    }
+    function resumeTheme() {
+      if (hiddenAt === null) return;
+      if (Date.now() - hiddenAt >= backgroundLimit) syncTheme();
+      hiddenAt = null;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) markHidden();
+      else resumeTheme();
+    });
+    window.addEventListener('pagehide', markHidden);
+    window.addEventListener('pageshow', resumeTheme);
+
     document.addEventListener('DOMContentLoaded', () => {
-      applyTheme();
+      syncTheme();
       document.querySelector('.theme-toggle').addEventListener('click', () => {
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        // Choosing the system color again restores automatic switching.
-        override = next === systemTheme() ? null : next;
-        applyTheme();
-        try {
-          if (override) localStorage.setItem('theme', override);
-          else localStorage.removeItem('theme');
-        } catch {}
+        applyTheme(root.dataset.theme !== 'dark');
       });
     });
   })();
