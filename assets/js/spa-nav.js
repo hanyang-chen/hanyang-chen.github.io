@@ -45,7 +45,11 @@
   links.addEventListener('focusout', () => slideTo(currentLink()));
   alignSlider();
   document.fonts.ready.then(alignSlider);
-  window.addEventListener('resize', alignSlider);
+  window.addEventListener('resize', () => {
+    // Returning from the desktop layout should not reopen the mobile menu.
+    if (expanded(menu) && !menu.offsetWidth) menu.setAttribute('aria-expanded', 'false');
+    alignSlider();
+  });
 
   function updateScrollControls() {
     header.classList.toggle('scrolled', window.scrollY > 4);
@@ -100,7 +104,8 @@
       event.preventDefault();
       const image = link.querySelector('img').cloneNode();
       image.loading = 'eager';
-      viewer.querySelector('h2').textContent = link.closest('.paper').querySelector('h3').textContent.trim();
+      const title = link.closest('.paper')?.querySelector('h3');
+      viewer.querySelector('h2').textContent = title ? title.textContent.trim() : image.alt;
       viewer.querySelector('a').href = link.href;
       zoom.setAttribute('aria-pressed', 'false');
       zoom.replaceChildren(image);

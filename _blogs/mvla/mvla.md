@@ -3,13 +3,10 @@ layout: post
 title: "Beyond English: Uncovering the Multilingual Gap in Vision-Language-Action Models"
 date: 2026-07-13
 permalink: /blogs/mvla/
+authors: "Hanyang Chen, Hongliang Li, Jiarui Cao, Yang Jiang, Haonan Wen, Kaiyu Huang, Shengnan Guo, Huaiyu Wan"
+affiliation: "Beijing Jiaotong University"
+paper: "https://alphaxiv.org/abs/2606.15714"
 summary: "We present the first systematic study of multilingual instruction following in vision-language-action models, identify the causes of the multilingual gap, and propose MPCA to align multilingual embeddings."
----
-
-> **Authors**: Hanyang Chen, Hongliang Li, Jiarui Cao, Yang Jiang, Haonan Wen, Kaiyu Huang, Shengnan Guo, Huaiyu Wan  
-> **Affiliation**: Beijing Jiaotong University  
-> **Links**: [https://alphaxiv.org/abs/2606.15714](https://alphaxiv.org/abs/2606.15714)
-
 ---
 
 ## TL;DR
@@ -21,24 +18,19 @@ Vision-Language-Action (VLA) models are typically trained and evaluated with **E
 - **The root cause is representational**: multilingual inputs shift the VLM backbone’s embeddings away from English.
 - **A simple fix helps**: **MPCA** aligns multilingual embeddings in the principal-component subspace and closes most of the gap.
 
----
-
 ## Why Multilingual Evaluation Matters
 
 Robots will be deployed globally and must understand Chinese, French, Arabic, Russian, and many other languages. A common assumption is that multilingual VLMs such as Qwen-VL automatically transfer their language skills to downstream VLAs.
 
 **They do not.** During language-to-action alignment, VLAs can become implicitly biased toward English, causing large performance drops on other languages.
 
----
-
 ## Our Framework
 
 We translate existing robot benchmark instructions into **Chinese, French, Russian, and Arabic**, and also create **code-switching** variants (e.g., “pick up 碗”). Evaluation is done on LIBERO and SimplerEnv via a Multilingual Evaluation Adapter.
 
-![Multilingual evaluation framework for VLAs](/blogs/mvla/images/framework.jpg)
-*Figure 1: Three-stage pipeline: instruction construction → evaluation & analysis → performance enhancement.*
-
----
+{% include post-figure.html file="framework.jpg" width=4671 height=2533
+   alt="Multilingual evaluation framework for VLAs"
+   caption="Figure 1: Three-stage pipeline: instruction construction → evaluation & analysis → performance enhancement." %}
 
 ## Four Key Findings
 
@@ -73,26 +65,25 @@ Code-switching instructions (e.g., “pick up 碗”) outperform fully translate
 | **OFT-style** | Moderate | MLP action head cannot fully adapt to shifted representations |
 | **FAST-style** | Worst | FAST tokenizers may discard semantic information from VLM outputs |
 
----
-
 ## What Is Happening Under the Hood?
 
 ### Two Failure Modes
 
-![Failure case 1: French instruction confusion](/blogs/mvla/images/fr_turn_on_the_stove.png)
-*Figure 2a: Instruction misunderstanding — the French “turn on the stove” is confused with “put the bowl on the plate” in LIBERO-Goal.*
+{% include post-figure.html file="fr_turn_on_the_stove.png" width=2048 height=256
+   alt="Failure case 1: French instruction confusion"
+   caption="Figure 2a: Instruction misunderstanding — the French “turn on the stove” is confused with “put the bowl on the plate” in LIBERO-Goal." %}
 
-![Failure case 2: Chinese action-execution failure](/blogs/mvla/images/zh_pick_up_the_cream_cheese_and_place_it_in_the_basket.png)
-*Figure 2b: Action-execution failure — the Chinese instruction is understood, but the grasp-and-place motion is wrong.*
+{% include post-figure.html file="zh_pick_up_the_cream_cheese_and_place_it_in_the_basket.png" width=2048 height=256
+   alt="Failure case 2: Chinese action-execution failure"
+   caption="Figure 2b: Action-execution failure — the Chinese instruction is understood, but the grasp-and-place motion is wrong." %}
 
 ### Representation Shift
 
-![Embedding-space comparison](/blogs/mvla/images/pi_comparison.jpg)
-*Figure 3: Average-pooled embeddings from the middle layer. Qwen3-VL-π (left) keeps English and Chinese closer; π₀.₅ (right) pushes all non-English embeddings far from English.*
+{% include post-figure.html file="pi_comparison.jpg" width=3613 height=1595
+   alt="Embedding-space comparison"
+   caption="Figure 3: Average-pooled embeddings from the middle layer. Qwen3-VL-π (left) keeps English and Chinese closer; π₀.₅ (right) pushes all non-English embeddings far from English." %}
 
 Embedding distance correlates with performance: better cross-lingual alignment predicts better multilingual execution.
-
----
 
 ## How to Improve It: MPCA
 
@@ -116,8 +107,6 @@ The key idea: align only the most significant principal components and let minor
 $$
 \mathcal{L} = \mathcal{L}_{\text{VLM}} + \mathcal{L}_{\text{VLA}} + \lambda \sum_{i=1}^{n} \sum_{j=1}^{m} \left(1 - \cos(\mathbf{U}^T \mathbf{h}_{i, j}, \mathbf{U}^T \mathbf{h}_{i, \text{en}})\right)
 $$
-
----
 
 ## Takeaway
 

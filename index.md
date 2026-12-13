@@ -8,4 +8,4 @@ I pursued my master’s study at Beijing Jiaotong University (BJTU), where I was
 
 My main research interests include **reinforcement learning**, **data mining**, and **large language models**.
 
-<p class="availability">I am currently seeking internship opportunities <span>for <strong>Summer 2027</strong>.</span> I’d love to hear about your team’s research and discuss how I could contribute. If you have an opening, <span>please feel free to <a href="mailto:{{ site.email | replace: ' [at] ', '&#64;' }}">contact me</a>!</span></p>
+<p class="availability">I am currently seeking <strong>internship opportunities <span>for Summer 2027.</span></strong> I’d love to hear about your team’s research and discuss how I could contribute. If you have an opening, <span>please feel free to <a href="mailto:{{ site.email | replace: ' [at] ', '&#64;' }}">contact me</a>!</span></p>

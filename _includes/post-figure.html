@@ -1,0 +1,8 @@
+{% assign image_path = page.url | append: 'images/' | append: include.file | relative_url %}
+<figure class="post-figure">
+  <a class="figure-link" href="{{ image_path }}" aria-label="Enlarge {{ include.alt | escape }}">
+    <img src="{{ image_path }}" width="{{ include.width }}" height="{{ include.height }}" alt="{{ include.alt | escape }}" loading="lazy">
+    {% include icon.html name="expand" %}
+  </a>
+  <figcaption>{{ include.caption | escape }}</figcaption>
+</figure>

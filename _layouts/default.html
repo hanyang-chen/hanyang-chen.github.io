@@ -18,11 +18,13 @@
     <meta name="twitter:image" content="{{ site.avatar | absolute_url }}">
     <link rel="canonical" href="{{ page.url | absolute_url }}">
     <link rel="preload" href="{{ '/assets/fonts/source-sans-3-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ '/assets/fonts/ubuntu-mono-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     {% include appearance.html %}
-    <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/css/nav.css' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/css/pub.css' | relative_url }}">
+    {% assign stylesheets = 'style,nav,pub' | split: ',' %}
+    {% for sheet in stylesheets %}
+    {% assign css_path = '/assets/css/' | append: sheet | append: '.css' %}
+    {% assign css_file = site.static_files | where: 'path', css_path | first %}
+    <link rel="stylesheet" href="{{ css_path | relative_url }}?v={{ css_file.modified_time | date: '%s' }}">
+    {% endfor %}
     <script defer src="{{ '/assets/js/carousel.js' | relative_url }}"></script>
     <script defer src="{{ '/assets/js/spa-nav.js' | relative_url }}" onerror="document.documentElement.classList.remove('js')"></script>
     {% include google-analytics.html %}
@@ -38,7 +40,6 @@
         {{ content }}
       </main>
     </div>
-    <a class="back-top" href="#top" aria-label="Back to top">{% include icon.html name="up" %}</a>
     <dialog class="figure-viewer" aria-labelledby="figure-title">
       <form method="dialog">
         <h2 id="figure-title"></h2>

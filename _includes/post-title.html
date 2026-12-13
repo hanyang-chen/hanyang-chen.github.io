@@ -1,0 +1,9 @@
+{%- assign title_words = include.title | split: ' ' -%}
+{%- for word in title_words -%}
+  {%- unless forloop.first %}{{ ' ' }}{% endunless -%}
+  {%- if word contains '-' -%}
+    <span class="hyphenated">{{ word | escape }}</span>
+  {%- else -%}
+    {{ word | escape }}
+  {%- endif -%}
+{%- endfor -%}

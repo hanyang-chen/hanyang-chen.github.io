@@ -52,8 +52,6 @@ permalink: /blogs/$SLUG/
 summary: "Write a short summary here. It will appear on the blog list page."
 ---
 
-# $TITLE
-
 Write your blog content here.
 
 ![Example image](images/example.png)

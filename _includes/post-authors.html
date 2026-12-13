@@ -1,0 +1,5 @@
+{%- assign post_authors = include.names | split: ', ' -%}
+{%- for author in post_authors -%}
+  {%- unless forloop.first %}{{ ' ' }}{% endunless -%}
+  <span>{{ author | escape }}{% unless forloop.last %},{% endunless %}</span>
+{%- endfor -%}

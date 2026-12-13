@@ -4,7 +4,8 @@
   align-items: center;
   position: relative;
   color: var(--accent);
-  font-size: .95rem;
+  font-size: var(--ui-size);
+  font-weight: 500;
 }
 .topic-filter select {
   appearance: none;
@@ -25,7 +26,6 @@
 .topic-filter .icon { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
 .topic-filter:is(:hover, :focus-within) { color: var(--ink); }
 @media (max-width: 600px) {
-  .js .topic-filter { font-size: .9rem; }
   .topic-filter select { min-height: 42px; margin-block: -6px; }
 }
 @media (max-width: 360px) {
@@ -52,14 +52,14 @@
   place-self: center;
   max-width: 100%;
   cursor: zoom-in;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 .figure-link .icon {
   position: absolute;
   right: 5px;
   bottom: 5px;
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   padding: 4px;
   border-radius: 4px;
   color: #13294b;
@@ -71,7 +71,7 @@
   padding: 6px;
   background: white;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 3px;
   object-fit: contain;
 }
 .figure-link .figure {
@@ -89,6 +89,8 @@
   object-fit: cover;
   pointer-events: none;
 }
+.project video[src$="/tsc.mp4"] { filter: saturate(.72); }
+[data-theme=dark] .project video[src$="/tsc.mp4"] { filter: saturate(.58) brightness(.9); }
 /* Keep the walker's feet in the wide preview of the square recording. */
 .project video[src$="/rl.mp4"] { object-position: center 80%; }
 .venue {
@@ -96,57 +98,54 @@
   gap: 3px 12px;
   align-items: center;
   flex-wrap: wrap;
-  color: var(--ink);
-  font-size: .87rem;
-  font-weight: 600;
-  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: var(--label-size);
+  line-height: 1.45;
+  margin-bottom: 4px;
 }
 .venue-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
   color: var(--accent);
-  background: var(--active);
-  padding: 1px 9px;
-  border-radius: 5px;
-  font-size: .86rem;
-  letter-spacing: .01em;
 }
-.venue-label[data-status="Preprint"] {
-  color: var(--muted);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line);
+.venue-label[data-status]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sketch);
 }
-.note { color: var(--muted); font-style: italic; }
-.paper h3 { font-size: 1.14rem; }
+.venue-label[data-status="Published"]::before { background: var(--sketch); }
+.venue-label[data-status="Preprint"] { color: inherit; }
+.paper h3 { font-size: 1.14rem; line-height: 1.4; }
 .paper h3 a { color: inherit; }
 .paper h3 a:is(:hover, :focus-visible) { color: var(--accent); }
-.authors, .conference, .project-description { margin-top: 4px; line-height: 1.45; font-size: .95rem; text-wrap: pretty; }
-.authors span { display: inline-block; }
-.project-description { font-size: .98rem; }
-.conference { color: var(--muted); font-style: italic; }
-.resources { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.resources:not(:empty) { margin-top: 9px; }
+.authors, .conference, .project-description { margin-top: 5px; line-height: 1.55; font-size: .97rem; text-wrap: pretty; }
+.authors span, .post-byline span { display: inline-block; max-width: 100%; }
+.conference { color: var(--muted); font-size: .9rem; margin-top: 3px; }
+.conference strong { font-weight: inherit; }
+.resources { display: flex; align-items: center; gap: 2px 20px; flex-wrap: wrap; }
+.resources:not(:empty) { margin-top: 5px; }
 .resources > :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 27px;
-  padding: 1px 9px;
-  border: 1px solid color-mix(in srgb, var(--muted) 34%, var(--paper));
-  border-radius: 5px;
+  min-height: 32px;
+  font-size: var(--ui-size);
   font-weight: 550;
-  font-size: .85rem;
-  color: var(--text);
+  color: var(--accent);
+  text-underline-offset: .2em;
 }
-.resources .icon { width: 14px; height: 14px; }
 .resources > :is(a, button):is(:hover, :focus-visible, [aria-expanded=true]) {
-  color: var(--paper);
-  background: var(--ink);
-  border-color: var(--ink);
-  text-decoration: none;
+  color: var(--ink);
+  text-decoration: underline;
 }
 .citation-inner {
   margin-top: 13px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 3px;
   overflow: hidden;
 }
 .citation-header {
@@ -157,7 +156,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   background: color-mix(in srgb, var(--line) 40%, var(--tint));
-  font-size: .93rem;
+  font-size: var(--ui-size);
 }
 .copy-btn {
   display: inline-flex;
@@ -166,11 +165,10 @@
   padding: 3px 11px;
   color: var(--paper);
   background: var(--ink);
-  font-size: .85rem;
-  border-radius: 5px;
+  font-size: var(--label-size);
   font-weight: 550;
+  border-radius: 3px;
 }
-.copy-btn .icon { width: 14px; height: 14px; }
 .copy-btn:hover { background: var(--accent); }
 .citation figure { margin: 0; }
 .citation pre {
@@ -186,7 +184,6 @@
 .citation .nl { color: var(--ink); }
 .citation .na { color: var(--accent); }
 .citation .p { color: var(--muted); }
-.project-tags { color: var(--muted); font-weight: 400; }
 
 /* Only the figure and its caption take over the viewport. */
 :root:has(.figure-viewer[open]) { overflow: hidden; }
@@ -248,7 +245,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .figure-link .figure { transition: box-shadow .2s ease, filter .5s ease; }
+  .figure-link .figure, .project video { transition: box-shadow .2s ease, filter .5s ease; }
   .citation .nc { transition: color .56s ease; }
   .figure-link .icon { transition: opacity .2s ease; }
   .figure-viewer[open] { animation: show-figure .2s ease-out; }
@@ -265,11 +262,8 @@
   .citation-header { padding: 6px 9px 6px 12px; }
   .figure-viewer form { padding: 10px 6px 10px 13px; }
   .figure-viewer h2 { font-size: .94rem; }
-  .resources > :is(a,button) { min-height: 32px; }
+  .resources > :is(a,button) { min-height: 36px; }
 }
 @media (max-width: 370px) {
-  .resources > :is(a, button) { padding-inline: 6px; gap: 3px; }
-}
-@media (max-width: 340px) {
-  .resources > :is(a, button) { padding-inline: 5px; }
+  .resources { column-gap: 12px; }
 }

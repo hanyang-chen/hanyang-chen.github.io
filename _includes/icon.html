@@ -1,26 +1,44 @@
-<svg class="icon icon-{{ include.name }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- assign grid = 16 -%}
+{%- if include.name == 'moon' or include.name == 'sun' -%}{%- assign grid = 24 -%}{%- endif -%}
+<svg class="icon icon-{{ include.name }}" width="{{ grid }}" height="{{ grid }}" viewBox="0 0 {{ grid }} {{ grid }}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
   {%- case include.name -%}
     {%- when 'moon' -%}
-      <path fill="#d8e3fa" stroke-width="1.4" d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.2 9.2 0 1 0 11.4 11.4Z"/>
-      <path fill="#cc7837" stroke="none" d="m16 1 .95 3.05L20 5l-3.05.95L16 9l-.95-3.05L12 5l3.05-.95Zm4.9 7 .6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6Z"/>
-      <path d="M5.5 13a6 6 0 0 0 2.9 4.5" opacity=".5" stroke-width="1.2"/>
+      <path fill="currentColor" d="M9 2h3v3h-2v5h2v2h2v2h6v-1h2v4h-2v2h-2v2h-4v1H8v-1H6v-2H4v-2H2v-4H1V9h1V7h2V5h2V3h3Z"/>
+      <path fill="#c1d6f0" d="M8 5v6h2v2h2v2h2v1h5v1h-2v2h-4v1H9v-1H7v-2H5v-2H4V9h1V7h2V5Z"/>
+      <path fill="#f5f9ff" d="M6 8h1v5h2v2h2v2H8v-2H6Z"/>
+      <path fill="#e89243" d="M16 1h2v2h2v2h-2v2h-2V5h-2V3h2zm4 7h2v2h-2z"/>
     {%- when 'sun' -%}
-      <circle cx="12" cy="12" r="5.3" fill="#ffc26a" stroke="#ffe4a6" stroke-width="1.2"/>
-      <path d="M12 1.2V4m0 16v2.8M1.2 12H4m16 0h2.8M4.4 4.4l2 2m11.2 11.2 2 2m-15.2 0 2-2M17.6 6.4l2-2"/>
-      <path d="M9.2 11a3 3 0 0 1 2.4-2" stroke="#fff3d7" stroke-width="1.3"/>
-    {%- when 'copy' -%}<rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/>
-    {%- when 'menu' -%}<path d="M3 6h18M3 12h18M3 18h18"/>
-    {%- when 'close' -%}<path d="m5 5 14 14M5 19 19 5"/>
-    {%- when 'mail' -%}<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
-    {%- when 'scholar' -%}<path d="m1 9 11-5 11 5-11 5-11-5Zm4 2v5q7 6 14 0v-5m3-1v6"/>
-    {%- when 'github' -%}<path stroke="none" fill="currentColor" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.04c-3.06.67-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-.99-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.2 3.2.91.1-.71.38-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44a4.2 4.2 0 0 1 1.13-2.95c-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.12 2.92a4.2 4.2 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.02c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>
-    {%- when 'linkedin' -%}<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1.3 7.5V19h3V9.5Zm1.5-4.7a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Zm3.5 4.7V19h3v-5c0-2.9 3.2-3 3.2 0v5h3v-5.9c0-4.7-4.8-4.6-6.2-2.3V9.5Z"/>
-    {%- when 'file' -%}<path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h6"/>
-    {%- when 'book' -%}<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>
-    {%- when 'expand' -%}<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
-    {%- when 'right' -%}<path d="M4 12h16m-6-6 6 6-6 6"/>
-    {%- when 'up' -%}<path d="M12 20V4m-6 6 6-6 6 6"/>
-    {%- when 'down' -%}<path d="m6 9 6 6 6-6"/>
-    {%- when 'external' -%}<path d="M5 19 19 5M6 5h13v13"/>
+      <path fill="currentColor" d="M11 0h2v4h-2zm0 20h2v4h-2zM0 11h4v2H0zm20 0h4v2h-4zM3 3h2v2H3zm2 2h2v2H5zm14-2h2v2h-2zm-2 2h2v2h-2zM3 19h2v2H3zm2-2h2v2H5zm14 2h2v2h-2zm-2-2h2v2h-2z"/>
+      <path fill="#f69546" d="M9 6h6v1h2v2h1v6h-1v2h-2v1H9v-1H7v-2H6V9h1V7h2Z"/>
+      <path fill="#ffcc68" d="M9 6h6v1h2v7h-2v2H9v-1H7V8h2Z"/>
+      <path fill="#fff2bb" d="M10 7h4v2h-4v3H8V9h2Z"/>
+    {%- when 'menu' -%}
+      <path d="M0 1h16v2H0zm0 6h16v2H0zm0 6h16v2H0z"/>
+    {%- when 'close' -%}
+      <path d="M0 0h3v2h2v2h2v2h2V4h2V2h2V0h3v3h-2v2h-2v2h-2v2h2v2h2v2h2v3h-3v-2h-2v-2H9v-2H7v2H5v2H3v2H0v-3h2v-2h2V9h2V7H4V5H2V3H0z"/>
+    {%- when 'mail' -%}
+      <path fill-rule="evenodd" d="M1 3h14v10H1Z M1 4h2v1h1v1h2v1h1v1h2V7h1V6h2V5h1V4h2v1h-1v1h-1v1h-2v1h-1v1H6V8H5V7H3V6H2V5H1Z"/>
+    {%- when 'scholar' -%}
+      <path d="M7 1h2v1h2v1h2v1h2v1h1v2h-1v5h-1V7h-1v1h-2v1H9v1H7V9H5V8H3V7H1V6H0V5h1V4h2V3h2V2h2zM3 9h1v1h2v1h4v-1h2V9h1v4h-2v1H5v-1H3z"/>
+    {%- when 'cv' -%}
+      <path d="M2 3h5v2H2v6h5v2H2v-1H1v-1H0V5h1V4h1zM8 3h2v3h1v3h2V6h1V3h2v3h-1v3h-1v2h-1v2h-2v-2h-1V9H9V6H8z"/>
+    {%- when 'github' -%}
+      <path d="M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1h-1v-4H9v-1h2v-1h1V9h1V6h-1V3h-2v1H6V3H4v3H3v3h1v1h1v1h2v1H6v1H4v-1H3v-1H2v1h1v2h3v2H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"/>
+    {%- when 'linkedin' -%}
+      <path fill-rule="evenodd" d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3h2v2H3zm0 3h2v7H3zm4 0h2v1h1V6h2v1h1v6h-2V8H9v5H7z"/>
+    {%- when 'file' -%}
+      <path fill-rule="evenodd" d="M2 0h8v1h1v1h1v1h1v1h1v12H2zM4 2v12h8V6H8V2zm6 1v1h1V3zM5 8h6v2H5zm0 3h4v1H5z"/>
+    {%- when 'book' -%}
+      <path fill-rule="evenodd" d="M0 2h6v1h4V2h6v11h-6v1H6v-1H0zM2 4v7h4v1h1V5H6V4zm12 0h-4v1H9v7h1v-1h4z"/>
+    {%- when 'copy' -%}
+      <path fill-rule="evenodd" d="M1 1h10v3H9V3H3v6h1v2H1zM5 5h10v10H5zm2 2v6h6V7z"/>
+    {%- when 'expand' -%}
+      <path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/>
+    {%- when 'right', 'up', 'left' -%}
+      <path{% if include.name == 'up' %} transform="rotate(-90 8 8)"{% elsif include.name == 'left' %} transform="rotate(180 8 8)"{% endif %} d="M1 7h10V6H9V4H7V2h3v2h2v2h2v1h1v2h-1v1h-2v2h-2v2H7v-2h2v-2h2V9H1z"/>
+    {%- when 'down' -%}
+      <path d="M2 5h3v2h2v2h2V7h2V5h3v2h-2v2h-2v2H6V9H4V7H2z"/>
+    {%- when 'external' -%}
+      <path d="M4 2h10v10h-2V6h-1v2H9v2H7v2H5v2H2v-3h2V9h2V7h2V5h2V4H4z"/>
   {%- endcase -%}
 </svg>

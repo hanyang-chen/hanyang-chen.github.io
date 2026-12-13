@@ -8,9 +8,9 @@
     <a id="name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
     {% if site.position %}<div class="position">{{ site.position }}</div>{% endif %}
     {% if site.affiliation_link %}
-    <a href="{{ site.affiliation_link }}">{{ site.affiliation }}</a>
+    <a class="institution" href="{{ site.affiliation_link }}">{{ site.affiliation }}</a>
     {% else %}
-    <div>{{ site.affiliation }}</div>
+    <div class="institution">{{ site.affiliation }}</div>
     {% endif %}
     {% if site.email %}<a class="email" href="mailto:{{ site.email | replace: ' [at] ', '&#64;' }}">{% include icon.html name="mail" %}{{ site.email }}</a>{% endif %}
     <div class="contacts">
@@ -18,7 +18,7 @@
       <a href="{{ site.google_scholar }}" title="Google Scholar" aria-label="Google Scholar">{% include icon.html name="scholar" %}</a>
       {% endif %}
       {% if site.cv_link %}
-      <a href="{{ site.cv_link }}" title="Curriculum vitae (PDF)" aria-label="Curriculum vitae (PDF)">CV</a>
+      <a href="{{ site.cv_link }}" title="Curriculum vitae (PDF)" aria-label="Curriculum vitae (PDF)">{% include icon.html name="cv" %}</a>
       {% endif %}
       {% if site.github_link %}
       <a href="{{ site.github_link }}" title="GitHub" aria-label="GitHub">{% include icon.html name="github" %}</a>

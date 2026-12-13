@@ -5,21 +5,19 @@ date: 2026-07-20
 permalink: /blogs/dadiff/
 authors: "Hanyang Chen, Anirudh Satheesh, Longchao Da, Hua Wei"
 venue: "IROS 2026"
+affiliation: "Arizona State University, University of Maryland, College Park"
+paper: "https://www.alphaxiv.org/abs/2607.16090"
+code: "https://github.com/hanyang-chen/DADiff-release"
 summary: "We introduce DADiff, a diffusion-based framework for online dynamics adaptation in reinforcement learning that measures dynamics mismatch through generative trajectory deviation."
----
-
-> **Authors**: Hanyang Chen, Anirudh Satheesh, Longchao Da, Hua Wei  
-> **Affiliation**: Arizona State University, University of Maryland, College Park  
-> **Conference**: IROS 2026  
-> **Links**: [Paper](https://www.alphaxiv.org/abs/2607.16090) · [Code](https://github.com/hanyang-chen/DADiff-release)
-
 ---
 
 ## TL;DR
 
-We introduce **DADiff**, a diffusion-based framework for online dynamics adaptation in reinforcement learning. By treating state transitions as conditional generative processes, DADiff measures the dynamics mismatch between source and target domains through the deviation of their **generative trajectories** in a diffusion model. We theoretically bound the policy performance gap by this trajectory deviation, and derive two practical SAC variants: **DADiff-modify**, which penalizes source rewards by the deviation, and **DADiff-select**, which filters source transitions by it. On 16 cross-domain MuJoCo tasks spanning kinematic, morphology, friction, and gravity shifts, DADiff achieves strong and stable performance, matches or exceeds the strongest baselines, and remains more robust to stochastic dynamics than prior representation-learning methods.
+We introduce **DADiff**, a diffusion-based framework for online dynamics adaptation in reinforcement learning. By treating state transitions as conditional generative processes, DADiff measures the dynamics mismatch between source and target domains through the deviation of their **generative trajectories** in a diffusion model.
 
----
+We theoretically bound the policy performance gap by this trajectory deviation, and derive two practical SAC variants: **DADiff-modify**, which penalizes source rewards by the deviation, and **DADiff-select**, which filters source transitions by it.
+
+On 16 cross-domain MuJoCo tasks spanning kinematic, morphology, friction, and gravity shifts, DADiff achieves strong and stable performance, matches or exceeds the strongest baselines, and remains more robust to stochastic dynamics than prior representation-learning methods.
 
 ## Motivation: The Sim-to-Real Dynamics Mismatch Problem
 
@@ -32,8 +30,6 @@ Existing online dynamics adaptation methods tackle this problem from several ang
 - **Representation learning** (e.g., PAR) assumes an invariant latent structure across domains, which can fail in stochastic settings.
 
 These limitations motivate a more fine-grained and distributional way to measure how the source and target dynamics differ.
-
----
 
 ## Our Approach: Viewing Transitions as Generative Trajectories
 
@@ -71,8 +67,6 @@ We then use this deviation in two complementary SAC-based variants:
 
 Both variants share the same actor objective and can be selected based on task characteristics.
 
----
-
 ## Key Results
 
 We evaluate DADiff on 16 cross-domain tasks built from the Gym MuJoCo **ant**, **hopper**, **halfcheetah**, and **walker** environments. We consider four types of shifts:
@@ -91,10 +85,9 @@ Baselines include DARC, VGDF, PAR, SAC-IW, SAC-tune, SAC-tar, and an Oracle trai
 - **DADiff-select is fast and effective.** In tasks where reward modification struggles (*halfcheetah (no thighs)*, *hopper (big head)*, *hopper (friction)*), DADiff-select matches the strong model-based baseline VGDF while avoiding its **3$\times$ longer training time**.
 - **Robustness to stochastic dynamics.** When action noise is injected to simulate stochastic environments, PAR's performance drops by up to **45.17%**, whereas DADiff-modify remains much more stable.
 
-<div align="center">
-  <img src="/blogs/dadiff/images/overall_performance.jpg" width="95%"/>
-  <p><em>Adaptation performance across 16 cross-domain tasks. DADiff consistently outperforms or matches the strongest baselines.</em></p>
-</div>
+{% include post-figure.html file="overall_performance.jpg" width=9137 height=6310
+   alt="Adaptation performance across 16 cross-domain tasks"
+   caption="Adaptation performance across 16 cross-domain tasks. DADiff consistently outperforms or matches the strongest baselines." %}
 
 ### Robustness to Stochastic Dynamics
 
@@ -111,18 +104,13 @@ The results are striking. PAR, which relies on a one-to-one representation assum
 
 We also find a theoretical connection between DADiff and PAR. PAR can be recovered as a special case of our framework with $K=1$ latent state, but that special case loses robustness when the one-to-one representation assumption breaks.
 
----
-
 ## Reward Distribution Analysis
 
-<div align="center">
-  <img src="/blogs/dadiff/images/parameter_study_reward.jpg" width="95%"/>
-  <p><em>Reward distribution comparison between the source-domain rewards before processing (Original) and after modification or selection (Processed).</em></p>
-</div>
+{% include post-figure.html file="parameter_study_reward.jpg" width=1920 height=690
+   alt="Reward distribution comparison between the source-domain rewards before processing (Original) and after modification or selection (Processed)"
+   caption="Reward distribution comparison between the source-domain rewards before processing (Original) and after modification or selection (Processed)." %}
 
 We further examine the reasons behind the superior performance of DADiff-select, in contrast to the severe failure of DADiff-modify on *halfcheetah (no thighs)* and *hopper (big head)* tasks, as illustrated in the overall performance figure above. Specifically, we analyze the reward distributions of source-domain data after modification or selection. The results are presented in the figure above. We find that DADiff-select generates a higher distribution in the low-reward region compared to DADiff-modify on both tasks. This suggests that the low-reward data may play a crucial role in these tasks, which can effectively guide the policy to avoid undesirable states and actions.
-
----
 
 ## Takeaway
 

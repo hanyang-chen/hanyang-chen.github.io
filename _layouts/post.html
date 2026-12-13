@@ -1,9 +1,24 @@
 ---
 layout: default
 ---
-<article>
-  <a class="action" href="{{ '/blogs/' | relative_url }}">← Back to Blogs</a>
-  <h1>{{ page.title }}</h1>
-  <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-  {{ content }}
+<article aria-labelledby="post-title">
+  <header class="post-header">
+    <div class="post-meta">
+      <a class="action" href="{{ '/blogs/' | relative_url }}">{% include icon.html name="left" %} Back to Blogs</a>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
+    </div>
+    <h1 id="post-title">{% include post-title.html title=page.title %}</h1>
+    {% if page.authors %}
+    <div class="authors">{% include post-authors.html names=page.authors %}</div>
+    {% endif %}
+    {% if page.affiliation %}<div class="affiliation">{{ page.affiliation | escape }}</div>{% endif %}
+    {% if page.venue or page.paper or page.code %}
+    <div class="resources">
+      {% if page.venue %}<span class="venue-label">{{ page.venue | escape }}</span>{% endif %}
+      {% if page.paper %}<a href="{{ page.paper }}" target="_blank" rel="noopener">{% include icon.html name="file" %}Paper</a>{% endif %}
+      {% if page.code %}<a href="{{ page.code }}" target="_blank" rel="noopener">{% include icon.html name="github" %}Code</a>{% endif %}
+    </div>
+    {% endif %}
+  </header>
+  <div class="post-body">{{ content }}</div>
 </article>
