@@ -1,6 +1,7 @@
 import { createRenderer } from './art.js';
 import { newRun, advance, step, hint } from './trail.js';
 import { createSoundtrack } from './music.js';
+import { catColors, drawCat } from './calico.js';
 
 const keys = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
@@ -25,6 +26,49 @@ function loadStyles() {
 let ready;
 let soundEnabled = true;
 
+// During the handoff the hero stays in the dialog's top layer. The rest of
+// the dialog can fade while the cat travels to the real portrait position.
+function leapHome(dialog, canvas, run, destination) {
+  const elm = document.createElement('canvas');
+  elm.className = 'mail-flight';
+  elm.width = 64;
+  elm.height = 44;
+  elm.setAttribute('aria-hidden','true');
+  const ctx = elm.getContext('2d');
+  const box = canvas.getBoundingClientRect();
+  const scale = box.height/canvas.height;
+  const x = box.left + (run.player.x-run.view)*box.width/canvas.width;
+  const y = box.top + run.player.y*scale;
+  const hero = { x:32, y:44, facing:run.player.facing, grounded:true, vx:0 };
+  const fur = catColors(run.night);
+  dialog.append(elm);
+  dialog.classList.add('heading-home');
+  return new Promise(resolve => {
+    const start = performance.now();
+    function fly(now) {
+      const elapsed = (now-start)/1000;
+      const u = Math.min(1,Math.max(0,(elapsed-.09)/.64));
+      const target = destination();
+      const px = x+(target.x-x)*u*u*(3-2*u);
+      const py = target.y+(y-target.y)*(1-u)**2-118*u*(1-u);
+      const size = 1+(scale-1)*(1-u);
+      const crouch = u ? 1 : 1-.09*Math.sin(Math.PI*elapsed/.09);
+      elm.style.transform = 'translate('+Math.round(px-32)+'px,'+Math.round(py-44)+'px) scale('+size+','+size*crouch+')';
+      hero.grounded = !u;
+      if (elapsed > .045) hero.facing = Math.sign(target.x-x) || -1;
+      hero.vy = py-target.y > 0 ? -1 : 1;
+      ctx.clearRect(0,0,64,44);
+      drawCat(ctx,run.age+elapsed,hero,run.burrow,fur);
+      if (u < 1 && dialog.open && !document.hidden) requestAnimationFrame(fly);
+      else {
+        elm.remove();
+        resolve();
+      }
+    }
+    fly(start);
+  });
+}
+
 export async function openGame(dialog, delivered) {
   await (ready ||= loadStyles());
   if (!dialog.isConnected || dialog.open) return;
@@ -48,7 +92,7 @@ export async function openGame(dialog, delivered) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const inputs = new Map();
   const scene = createRenderer(canvas, reduced);
-  let run, mode, music, frame, last, remainder;
+  let run, mode, music, frame, last, remainder, visitor;
   function cameraTarget() {
     const x = run.player.x;
     const w = canvas.width;
@@ -185,7 +229,7 @@ export async function openGame(dialog, delivered) {
     }
     const won = next === 'won';
     if (won) {
-      delivered(run.burrow);
+      visitor = delivered(run.burrow);
       run.view = cameraTarget();
       if (soundEnabled && music) {
         music.start();
@@ -247,6 +291,7 @@ export async function openGame(dialog, delivered) {
     if (soundEnabled && mode === 'playing') music?.unlock();
   });
   listen(dialog, 'keydown', e => {
+    if (dialog.classList.contains('heading-home')) return;
     if (e.metaKey || e.altKey || e.ctrlKey) return;
     if (e.code === 'KeyM' && !sound.hidden) {
       e.preventDefault();
@@ -264,10 +309,19 @@ export async function openGame(dialog, delivered) {
   listen(pause, 'click', () => showState('paused'));
   listen(resume, 'click', () => showState('playing'));
   listen(restart, 'click', start);
-  listen(home, 'click', () => {
+  listen(home, 'click', async () => {
+    if (mode !== 'won' || dialog.classList.contains('heading-home')) return;
+    const cat = await visitor;
+    if (!dialog.open || events.signal.aborted || mode !== 'won') return;
+    window.scrollTo({ top:0, behavior:reduced ? 'instant' : 'smooth' });
+    if (cat && !reduced) {
+      restart.disabled = true;
+      scene.paint(run,false);
+      await leapHome(dialog,canvas,run,cat.arrive());
+      if (events.signal.aborted || !dialog.open) return;
+    }
     dialog.close();
     dialog.closest('main')?.focus({ preventScroll:true });
-    window.scrollTo({ top:0, behavior:reduced ? 'instant' : 'smooth' });
   });
   listen(get('.post-close'), 'click', () => dialog.close());
   listen(dialog, 'click', e => { if (e.target === dialog) dialog.close(); });
@@ -279,22 +333,27 @@ export async function openGame(dialog, delivered) {
   listen(document, 'visibilitychange', () => { if (document.hidden) suspend(); });
   listen(window, 'popstate', () => dialog.close());
   const resize = new ResizeObserver(() => {
+    if (!dialog.open || !canvas.clientHeight) return;
     scene.resize();
     run.view = cameraTarget();
-    scene.paint(run);
+    scene.paint(run,!dialog.classList.contains('heading-home'));
   });
   const theme = new MutationObserver(() => {
+    if (!dialog.open) return;
     run.night = document.documentElement.dataset.theme === 'dark';
     updateHUD();
-    scene.paint(run);
+    scene.paint(run,!dialog.classList.contains('heading-home'));
   });
   listen(dialog, 'close', () => {
+    dialog.classList.remove('heading-home');
+    restart.disabled = false;
     cancelAnimationFrame(frame);
     events.abort();
     resize.disconnect();
     theme.disconnect();
     music?.close();
   });
+  dialog.classList.toggle('keep-gutter',window.innerWidth > document.documentElement.clientWidth);
   dialog.showModal();
   scene.resize();
   start();

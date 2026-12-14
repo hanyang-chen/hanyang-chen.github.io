@@ -132,10 +132,22 @@ main > h1, .page-heading {
   margin-top: 6px;
 }
 .portrait { display: block; flex: none; width: 192px; margin-inline: auto; }
-.mail-cat {
+.profile .mail-cat {
   position: absolute;
   left: 0;
   top: 0;
+  width: 44px;
+  height: 28px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+  border-radius: 6px;
+}
+.mail-cat:focus-visible { outline-offset: 0; }
+.mail-cat canvas {
+  position: absolute;
+  left: -10px;
+  bottom: 0;
   pointer-events: none;
   image-rendering: pixelated;
 }
@@ -472,7 +484,6 @@ th { color: var(--ink); font-weight: 600; background: var(--tint); }
     margin: 0 0 36px;
   }
   .portrait { margin: 0; width: clamp(106px, 34vw, 136px); }
-  .profile:has(.mail-cat) { padding-top: 10px; }
   .identity { flex: 0 1 170px; margin: 0; min-width: 0; line-height: 1.4; }
   #name { margin: 0 0 5px; font-size: 1.5625rem; }
   .position { font-size: 1rem; }

@@ -1,4 +1,4 @@
-import { drawCat, sprite } from './calico.js';
+import { catColors, drawCat, sprite } from './calico.js';
 import { createActors } from './actors.js';
 
 // Original low-resolution artwork. Landscape layers are painted once per size/theme.
@@ -509,7 +509,7 @@ export function createRenderer(canvas, reduced) {
       })]
     ];
   }
-  function paint(run) {
+  function paint(run, playerVisible = true) {
     const colors = document.documentElement.dataset.theme === 'dark' ? night : day;
     if (!layers || colors !== palette) {
       palette = colors;
@@ -557,10 +557,12 @@ export function createRenderer(canvas, reduced) {
       sparkle(x + 10, y - 8, round(1 + Math.sin(t * 5 + i)));
     });
     const p = run.player;
-    if (p.grounded && !p.swimming) rect(p.x - 10, p.y - 1, 20, 2, '#71323c66');
-    if (p.safe && !reduced && !run.won) ctx.globalAlpha = .55 + Math.sin(t * 20) * .22;
-    drawCat(ctx, t, run.won ? { ...p, vx:0, dash:0 } : p, run.burrow);
-    ctx.globalAlpha = 1;
+    if (playerVisible) {
+      if (p.grounded && !p.swimming) rect(p.x - 10, p.y - 1, 20, 2, '#71323c66');
+      if (p.safe && !reduced && !run.won) ctx.globalAlpha = .55 + Math.sin(t * 20) * .22;
+      drawCat(ctx,t,run.won ? { ...p, vx:0, dash:0 } : p,run.burrow,catColors(run.night));
+      ctx.globalAlpha = 1;
+    }
     if (!run.won) actors.effects(run,t);
     for (const dot of run.particles) rect(dot.x, dot.y, 2, 2, dot.color);
     ctx.restore();

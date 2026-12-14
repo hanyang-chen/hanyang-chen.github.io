@@ -1,4 +1,5 @@
 :root:has(.canyon[open]) { overflow: hidden; }
+:root:has(.canyon[open].keep-gutter) { scrollbar-gutter: stable; }
 .canyon {
   border: 0;
   padding: 0;
@@ -32,6 +33,31 @@
   background: rgb(17 24 34 / 62%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+.canyon.heading-home {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color .4s ease, box-shadow .4s ease;
+}
+.canyon.heading-home > :not(.mail-flight) {
+  opacity: 0;
+  transition: opacity .32s ease;
+  pointer-events: none;
+}
+.canyon.heading-home::backdrop {
+  background-color: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition: background-color .44s ease .14s, backdrop-filter .38s ease .2s;
+}
+.mail-flight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform-origin: bottom center;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 .canyon :is(header, footer), .post-count, .post-controls {
   display: flex;

@@ -1,9 +1,28 @@
-const fur = {
+const dayFur = {
   k: '#302035', w: '#fff9e8', s: '#edc59e', p: '#fa9286', f: '#834350',
   b: '#12606d', t: '#47dfc6', a: '#ffbf53', r: '#ab4c30', o: '#f28a40',
   d: '#504061', g: '#8a7090', e: '#44bda5'
 };
-const face = [
+const nightFur = {
+  k: '#151625', w: '#c8c6cf', s: '#9593ac', p: '#c68a93', f: '#764052',
+  b: '#214862', t: '#62aba8', a: '#e9ad66', r: '#98513d', o: '#c57e52',
+  d: '#56526b', g: '#817a92', e: '#7cbeaf'
+};
+export function catColors(dusk) {
+  if (dusk <= 0) return dayFur;
+  if (dusk >= 1) return nightFur;
+  const shades = {};
+  for (const key in dayFur) {
+    const rgb = [1,3,5].map(i => {
+      const day = parseInt(dayFur[key].slice(i,i+2),16);
+      const night = parseInt(nightFur[key].slice(i,i+2),16);
+      return Math.round(day+(night-day)*dusk);
+    });
+    shades[key] = 'rgb(' + rgb.join(',') + ')';
+  }
+  return shades;
+}
+export const face = [
   '..kk............kk..',
   '..kok..........kdk..',
   '..kaok........kgdk..',
@@ -45,17 +64,17 @@ const bag = [
   '..kkkkkk..'
 ];
 
-export function sprite(ctx, rows, x, y) {
+export function sprite(ctx, rows, x, y, colors = dayFur) {
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
       if (row[i] === '.') continue;
-      ctx.fillStyle = fur[row[i]];
+      ctx.fillStyle = colors[row[i]];
       ctx.fillRect(x + i, y + j, 1, 1);
     }
   });
 }
 
-export function drawCat(ctx, t, p, gold) {
+export function drawCat(ctx, t, p, gold, fur = dayFur) {
   const round = Math.round;
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
@@ -104,7 +123,7 @@ export function drawCat(ctx, t, p, gold) {
   paw(3,airborne ? (p.vy>0 ? 3 : 1) : reach,airborne ? 2 : lift,false);
 
   ctx.translate(0,-bob);
-  sprite(ctx,coat,-9,-14);
+  sprite(ctx,coat,-9,-14,fur);
   // Scarf, satchel strap and the sealed envelope in its pocket.
   for (let i=0;i<11;i++) {
     const y = -14 + round(Math.sin(t*10-i*.42)*(motion?1.5:.5)) + (motion ? 0 : Math.floor(i*.36));
@@ -115,11 +134,11 @@ export function drawCat(ctx, t, p, gold) {
   rect(-5,-14,12,3,shade);
   rect(-5,-14,11,2,scarf);
   rect(4,-12,2,2,fur.a);
-  sprite(ctx,bag,-10,-11);
+  sprite(ctx,bag,-10,-11,fur);
 
   const headX = motion ? -6 : -8;
   const headY = p.dash ? -28 : -30;
-  sprite(ctx,face,headX,headY);
+  sprite(ctx,face,headX,headY,fur);
   if (p.dash || p.asleep || t % 4.1 > 3.95) {
     for (const x of [8,15]) {
       rect(headX+x,headY+9,3,4,fur.w);

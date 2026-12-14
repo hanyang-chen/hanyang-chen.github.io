@@ -14,28 +14,35 @@
   const viewer = document.querySelector('.figure-viewer');
   const play = document.querySelector('.game-launch');
   const reward = 'meow-mail:scarf';
-  let scarf, unmountCat;
+  const catModule = new URL('../game/home-cat.js', document.currentScript.src);
+  let scarf, visitor;
   try { scarf = localStorage.getItem(reward); } catch {}
 
   function delivered(gold) {
     scarf = gold || scarf === 'gold' ? 'gold' : 'teal';
     try { localStorage.setItem(reward, scarf); } catch {}
+    return showCat();
   }
 
   async function showCat() {
-    unmountCat?.();
-    unmountCat = null;
-    const game = main.querySelector('.canyon');
-    if (!scarf || !game || game.open) return;
+    if (!scarf || !profile.querySelector('.portrait')) return;
     try {
-      const { visit } = await import(new URL('home-cat.js', new URL(game.dataset.module, document.baseURI)));
-      if (!unmountCat && game.isConnected && !game.open) {
-        unmountCat = visit(profile, scarf === 'gold', reducedMotion);
-      }
+      const { visit } = await import(catModule);
+      visitor ||= visit(profile, reducedMotion);
+      visitor.update(scarf === 'gold', !!main.querySelector('.canyon[open]'));
+      return visitor;
     } catch (error) {
       console.warn('Could not display the mail cat.', error);
     }
   }
+  // Like the portrait, the cat survives swaps of the content column.
+  showCat();
+  window.addEventListener('storage', event => {
+    if (event.key === reward && event.newValue) {
+      scarf = event.newValue;
+      showCat();
+    }
+  });
 
   play.addEventListener('click', async () => {
     const game = main.querySelector('.canyon');
@@ -46,8 +53,7 @@
       const { openGame } = await import(game.dataset.module);
       if (game.isConnected) {
         await openGame(game, delivered);
-        unmountCat?.();
-        unmountCat = null;
+        visitor?.update(scarf === 'gold', game.open);
       }
     } catch (error) {
       console.error(error);
@@ -249,8 +255,7 @@
   function prepareContent() {
     const game = main.querySelector('.canyon');
     play.hidden = !game || !viewer.showModal;
-    game?.addEventListener('close', showCat);
-    showCat();
+    game?.addEventListener('close', () => visitor?.update(scarf === 'gold', false));
     main.querySelectorAll('.reveal').forEach(panel => { panel.inert = true; });
     initBeyondResearch();
     restoreTopic();
