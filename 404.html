@@ -9,6 +9,8 @@ sitemap: false
 <script>
   const redirect = document.currentScript;
   setTimeout(() => {
-    if (redirect.isConnected) location.replace({{ '/' | relative_url | jsonify }});
+    if (redirect.isConnected && !document.querySelector('.canyon[open], .game-launch[aria-busy]')) {
+      location.replace({{ '/' | relative_url | jsonify }});
+    }
   }, 5000);
 </script>

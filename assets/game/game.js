@@ -323,7 +323,7 @@ export async function openGame(dialog, delivered) {
       if (events.signal.aborted || !dialog.open) return;
     }
     dialog.close();
-    dialog.closest('main')?.focus({ preventScroll:true });
+    document.querySelector('main')?.focus({ preventScroll:true });
   });
   listen(get('.post-close'), 'click', () => dialog.close());
   listen(dialog, 'click', e => { if (e.target === dialog) dialog.close(); });
