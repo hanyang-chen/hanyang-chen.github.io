@@ -25,17 +25,17 @@
   }
 
   async function showCat() {
-    if (!scarf || !profile.querySelector('.portrait')) return;
+    if (!scarf) return;
     try {
       const { visit } = await import(catModule);
-      visitor ||= visit(profile, reducedMotion);
+      visitor ||= visit(header.querySelector('.masthead'), reducedMotion);
       visitor.update(scarf === 'gold', !!main.querySelector('.canyon[open]'));
       return visitor;
     } catch (error) {
       console.warn('Could not display the mail cat.', error);
     }
   }
-  // Like the portrait, the cat survives swaps of the content column.
+  // The navigation and its cat stay mounted across page changes.
   showCat();
   window.addEventListener('storage', event => {
     if (event.key === reward && event.newValue) {
@@ -117,7 +117,7 @@
     if (event.relatedTarget && !header.contains(event.relatedTarget)) menu.setAttribute('aria-expanded', false);
   });
   document.addEventListener('click', event => {
-    if (!menu.contains(event.target)) menu.setAttribute('aria-expanded', false);
+    if (!menu.contains(event.target) && !event.target.closest('.mail-lane')) menu.setAttribute('aria-expanded', false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expanded(menu)) {

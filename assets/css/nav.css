@@ -114,6 +114,84 @@ html:not(.js) :is(.theme-toggle, .news-toggle, .copy-btn, .citation-toggle, .hc-
   visibility: hidden;
 }
 .back-top.visible { visibility: visible; transform: none; opacity: 1; }
+/* Center a short stretch of ground in the gap, clear of the return link. */
+.mail-lane {
+  --ground: 12px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 236px;
+  margin: 0 42px 0 clamp(14px, 10vw - 70px, 42px);
+  height: var(--header-height);
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mail-ground {
+  position: absolute;
+  inset: calc(50% + var(--ground)) 8px auto;
+  height: 1px;
+  color: var(--sketch);
+  background: color-mix(in srgb, currentColor 32%, transparent);
+  pointer-events: none;
+}
+.mail-ground svg {
+  position: absolute;
+  top: -16px;
+  left: -8px;
+  fill: currentColor;
+  opacity: .76;
+}
+.mail-ground svg:last-child { left: auto; right: -8px; }
+.mail-ground .detail { fill: var(--sun); }
+@media (prefers-reduced-motion: no-preference) {
+  .mail-lane { cursor: pointer; }
+  .mail-ground svg { transition: opacity .2s; }
+  .mail-lane:is(:hover, :focus-within, .calling) .mail-ground svg { opacity: 1; }
+}
+.mail-lane.calling::after {
+  content: '';
+  position: absolute;
+  left: var(--call-at);
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  background: var(--sun);
+  box-shadow: 0 3px var(--sun), 0 -3px var(--sun), 3px 0 var(--sun), -3px 0 var(--sun);
+  z-index: -1;
+  pointer-events: none;
+}
+.masthead .mail-cat {
+  position: absolute;
+  top: calc(50% - 21px);
+  left: 0;
+  width: 44px;
+  height: 42px;
+  padding: 0;
+  transition: none;
+  touch-action: pan-y pinch-zoom;
+}
+.masthead .mail-cat:is(:hover, :active) { background: transparent; }
+.masthead .mail-cat:focus-visible { outline-offset: -2px; }
+.mail-cat canvas {
+  position: absolute;
+  left: -10px;
+  bottom: calc(50% - var(--ground));
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.mail-cat::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: calc(50% + var(--ground));
+  width: 22px;
+  height: 2px;
+  background: var(--sketch);
+  opacity: .2;
+}
 .site-footer {
   display: flex;
   align-items: center;
@@ -171,6 +249,8 @@ html:not(.js) :is(.theme-toggle, .news-toggle, .copy-btn, .citation-toggle, .hc-
     line-height: 1.2;
     text-decoration: none;
   }
+  .js .masthead:has(.mail-lane) .brand { display: none; }
+  .mail-lane { max-width: 184px; margin-inline: clamp(0px, 100vw - 280px, 40px) 40px; }
   .menu-toggle[aria-expanded=false] ~ .brand:not(.visible) {
     visibility: hidden;
     opacity: 0;

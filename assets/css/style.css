@@ -132,25 +132,6 @@ main > h1, .page-heading {
   margin-top: 6px;
 }
 .portrait { display: block; flex: none; width: 192px; margin-inline: auto; }
-.profile .mail-cat {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 44px;
-  height: 28px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: none;
-  border-radius: 6px;
-}
-.mail-cat:focus-visible { outline-offset: 0; }
-.mail-cat canvas {
-  position: absolute;
-  left: -10px;
-  bottom: 0;
-  pointer-events: none;
-  image-rendering: pixelated;
-}
 .portrait img {
   clip-path: polygon(0 8%, 3% 8%, 3% 3%, 8% 3%, 8% 0, 92% 0,
     92% 3%, 97% 3%, 97% 8%, 100% 8%, 100% 92%, 97% 92%,

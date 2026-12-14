@@ -8,14 +8,14 @@ const nightFur = {
   b: '#214862', t: '#62aba8', a: '#e9ad66', r: '#98513d', o: '#c57e52',
   d: '#56526b', g: '#817a92', e: '#7cbeaf'
 };
-export function catColors(dusk) {
-  if (dusk <= 0) return dayFur;
-  if (dusk >= 1) return nightFur;
+export function catColors(dusk, light = dayFur, dark = nightFur) {
+  if (dusk <= 0) return light;
+  if (dusk >= 1) return dark;
   const shades = {};
-  for (const key in dayFur) {
+  for (const key in light) {
     const rgb = [1,3,5].map(i => {
-      const day = parseInt(dayFur[key].slice(i,i+2),16);
-      const night = parseInt(nightFur[key].slice(i,i+2),16);
+      const day = parseInt(light[key].slice(i,i+2),16);
+      const night = parseInt(dark[key].slice(i,i+2),16);
       return Math.round(day+(night-day)*dusk);
     });
     shades[key] = 'rgb(' + rgb.join(',') + ')';

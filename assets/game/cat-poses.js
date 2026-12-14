@@ -1,48 +1,68 @@
-import { catColors, face, sprite } from './calico.js';
+import { catColors, sprite } from './calico.js';
 
+// Draw at the navigation icons' scale so eyes and whiskers stay on the pixel grid.
+const daylight = {
+  k:'#475c72', w:'#fffaf0', s:'#e5cbaa', p:'#eb9e85', o:'#e99459',
+  d:'#72859a', t:'#60baa9', b:'#397b81', a:'#ffc168', r:'#bd6946'
+};
+const moonlight = {
+  k:'#202431', w:'#d4d4da', s:'#a5a6b8', p:'#d4958c', o:'#cc8d63',
+  d:'#768399', t:'#72b0b3', b:'#416580', a:'#e7ba79', r:'#ab6752'
+};
+const face = [
+  '.kk..........kk.',
+  '.kok........kdk.',
+  '.kpokkkkkkkkpdk.',
+  '.koopwwwwwddpdk.',
+  '.kooowwwwwddddk.',
+  'kooooowwwwwddddk',
+  'koowwwwwwwwwwwdk',
+  'kswwwwkkwwwwkkwk',
+  'kwwwwwkkwwwwkkwk',
+  'kwwwppwwwppwwwpk',
+  '.kwwwwwwwwwwwwk.',
+  '..kkswwwwwwwkk..',
+  '....kkkkkkkk....'
+];
+const forward = [
+  ...face.slice(0,7),
+  'kswwkkwwwwkkwwsk',
+  'kwwwkkwwwwkkwwwk',
+  'kwppwwwppwwwppwk',
+  ...face.slice(10)
+];
 const haunch = [
-  '.......kkkkkkkkkk....',
-  '....kkkoowwwwwwwwkk..',
-  '..kkdoooowwwwwwwwwkk.',
-  '.kgddooowwwwwwwwwwsk.',
-  'kgdddoowwwwwwwwwwwsk.',
-  'kdddoowwwwwwwwwwwwsk.',
-  'kdooowwwwwwwwwwwwssk.',
-  'kooowwwwwwwwwwwwsssk.',
-  'kowwwwwwwwwwwwwsssk..',
-  '.kswwwwwwwwwwssssk...',
-  '..kkssssssssskkkk....',
-  '....kkkkkkkkk........'
+  '.....kkkkkkkkk..',
+  '...kkoowwwwwwwk.',
+  '..kdoowwwwwwwwwk',
+  '.kddoowwwwwwwwsk',
+  'kddoowwwwwwwwwsk',
+  'kdoowwwwwwwwwssk',
+  'koowwwwwwwwwssk.',
+  'kswwwwwwwwsssk..',
+  '.kssssssskkkk...',
+  '..kkkkkkk.......'
 ];
 const heart = ['.rr.rr.', 'rpppppr', 'rpppppr', '.rpppr.', '..rpr..', '...r...'];
-const forward = [
-  ...face.slice(0,9),
-  'kswwwkwkwwwwkwkwwwsk',
-  'kswwwkkkwwwwkkkwwwsk',
-  'kwwppkekwwwwkekppwwk',
-  '.ksppwwwwffwwwwppsk.',
-  ...face.slice(13)
-];
 const round = Math.round;
 
-// All poses pivot at the paws. Keep the fur markings and scarf from the game.
 export function drawVisitor(ctx, cat) {
-  const { clock, stride, facing, dusk, gold, pose, elapsed, duration, pet } = cat;
-  const fur = catColors(dusk);
+  const { clock, stride, facing, dusk, gold, pose, elapsed, duration, pet, loaf } = cat;
+  const fur = catColors(dusk,daylight,moonlight);
   const gait = cat.walk;
   const pivot = Math.sin(cat.turn*Math.PI/.34);
   const front = pivot>.7;
   const amount = Math.min(1,elapsed*3.5,(duration-elapsed)*3.5);
   const stretch = pose === 'stretch' ? amount : 0;
-  const loaf = cat.loaf;
   const grooming = pose === 'wash';
   const lick = grooming ? Math.max(0, Math.sin(elapsed*8))*amount : 0;
   const lift = pose === 'wave' ? amount : grooming ? amount*.8 : 0;
   const breath = Math.sin(clock*(loaf > .5 ? 2.4 : 3.1));
-  const bob = round(gait*Math.cos(stride*2) + (1-gait)*.55*breath);
-  const shoulder = round(8*loaf+4*gait+7*stretch+2*lick+cat.crouch*4);
-  const neck = round(6*gait+7*stretch+3*loaf);
-  const rump = round(4*loaf-3*stretch);
+  const bob = round(gait*Math.cos(stride*2) + (1-gait)*.55*breath*(1-loaf));
+  const shoulder = round(6*loaf+2*gait+5*stretch+2*lick+cat.crouch*3);
+  const neck = round(5*gait+5*stretch+2*loaf);
+  const rump = round(2*loaf-2*stretch);
+  const curl = (1-gait)*(1-stretch);
   function rect(x,y,w,h,color) {
     ctx.fillStyle = color;
     ctx.fillRect(round(x),round(y),w,h);
@@ -54,80 +74,77 @@ export function drawVisitor(ctx, cat) {
 
   // The base of the tail follows the hips. Its tip lags behind the sweep.
   const tail = [];
-  for (let i=0;i<=20;i++) {
-    const u = i/20;
+  for (let i=0;i<=16;i++) {
+    const u = i/16;
     const flick = Math.sin(clock*2.2-u*3)*u*u;
     const curl = (1-gait)*(1-stretch);
-    const x = -8-u*15+flick*3+curl*(5*u-6*Math.sin(u*2.85));
-    const y = -6-12*u*u+Math.sin(u*5)*2+flick*3+curl*8*u;
+    const x = -6-u*11+flick*2+curl*(5*u-5*Math.sin(u*3.1))-loaf*4*u;
+    const y = -6-9*u*u+Math.sin(u*5)*2+flick*2+curl*(6+6*loaf)*u;
     tail.push([round(x*(1-pivot*.85)),Math.min(-3,round(y))]);
   }
-  for (const [x,y] of tail) rect(x-2,y-2,5,5,fur.k);
-  tail.forEach(([x,y],i) => rect(x-1,y-1,3,3,i>=17 ? fur.w : i>=13 || i===7 ? fur.d : fur.o));
+  for (const [x,y] of tail) rect(x-2,y-2,4,4,fur.k);
+  tail.forEach(([x,y],i) => rect(x-1,y-1,2,2,i>=14 ? fur.w : i>=10 ? fur.d : fur.o));
 
   // Diagonal paws alternate. Stride phase comes from distance, including braking.
   function foot(x,phase,far,front) {
     const swing = stride+phase;
-    const step = round(3*Math.sin(swing)*gait);
-    const reach = front ? round(stretch*7) : 0;
+    const step = round(2*Math.sin(swing)*gait);
+    const reach = front ? round(stretch*5) : 0;
     const rise = round(Math.max(0,Math.cos(swing))*gait*2);
     const toe = x+step+reach;
-    rect(x-2,-8,5,7,fur.k);
-    rect(x-1,-8,3,6,far?fur.f:fur.s);
-    rect(Math.min(x,toe)-2,-4-rise,6+Math.abs(toe-x),4,fur.k);
-    rect(Math.min(x,toe)-1,-3-rise,4+Math.abs(toe-x),2,far?fur.s:fur.w);
+    rect(x-2,-6,4,5,fur.k);
+    rect(x-1,-6,2,4,far?fur.d:fur.s);
+    rect(Math.min(x,toe)-2,-3-rise,5+Math.abs(toe-x),3,fur.k);
+    rect(Math.min(x,toe)-1,-2-rise,3+Math.abs(toe-x),1,far?fur.s:fur.w);
   }
-  foot(-6,Math.PI,true,false);
-  foot(6+neck,0,true,true);
-  sprite(ctx,haunch,-12,-14+rump+bob,fur);
-  rect(-3,-15+shoulder/2,10+neck,10-round(shoulder/2),fur.w);
-  rect(-6,-6,12+neck,4,fur.k);
-  rect(-6,-6,11+neck,3,fur.s);
-  foot(-8,0,false,false);
-  if (lift<.15) foot(2+neck,Math.PI,false,true);
+  foot(-4,Math.PI,true,false);
+  foot(5+neck,0,true,true);
+  sprite(ctx,haunch,-9-round(curl*2),-12+rump,fur);
+  rect(-3,-11,9+neck,7,fur.w);
+  rect(-5,-5,10+neck,3,fur.k);
+  rect(-5,-5,9+neck,2,fur.s);
+  foot(-6,0,false,false);
+  if (lift<.15) foot(1+neck,Math.PI,false,true);
 
-  const hx = front ? -10 : -7+neck+round(cat.look*2);
-  const hy = -28+shoulder-bob;
+  const hx = front ? -8 : -6+neck+round(cat.look*2);
+  const hy = -22+shoulder-bob;
   const ribbon = gold ? fur.a : fur.t;
   const trim = gold ? fur.r : fur.b;
-  for (let i=0;i<11;i++) {
-    const y = hy+14+round(i*.24+Math.sin(clock*4-i*.42)*(.5+gait));
-    rect(neck-4-i,y,2,4,fur.k);
-    rect(neck-4-i,y+1,2,2,i<8?ribbon:trim);
+  for (let i=0;i<7;i++) {
+    const y = hy+11+round(i*(.16*curl-.35*gait-.25*stretch)+Math.sin(clock*4-i*.42)*.65);
+    rect(neck-3-i,y,2,3,trim);
+    rect(neck-3-i,y+1,2,1,ribbon);
   }
-  rect(neck-5,hy+13,15,6,fur.k);
-  rect(neck-4,hy+14,13,4,trim);
-  rect(neck-4,hy+14,13,3,ribbon);
-  rect(neck+5,hy+17,4,3,fur.k);
-  rect(neck+6,hy+17,2,2,fur.a);
+  rect(neck-4,hy+10,12,5,trim);
+  rect(neck-3,hy+11,10,3,ribbon);
+  if (loaf<.8) rect(neck+4,hy+14,2,2,fur.a);
   sprite(ctx,front ? forward : face,hx,hy,fur);
   if (cat.ear > 0) {
-    // Fold just the tip, leaving the base attached to the brow.
-    ctx.clearRect(hx+1,hy-1,5,4);
-    rect(hx,hy+2,5,2,fur.k);
-    rect(hx+2,hy+3,2,1,fur.p);
+    ctx.clearRect(hx+1,hy,3,3);
+    rect(hx+1,hy+2,3,1,fur.k);
+    rect(hx+1,hy+3,2,1,fur.p);
   }
   if (cat.blink > 0 || loaf>.75 || lick>.25 || stretch>.5 || pet>.5) {
-    for (const x of (front ? [5,12] : [8,15])) {
-      rect(hx+x,hy+9,3,4,fur.w);
-      rect(hx+x,hy+11,3,1,fur.k);
-      if (pet>.5) rect(hx+x+1,hy+10,1,1,fur.k);
+    for (const x of (front ? [4,10] : [6,12])) {
+      rect(hx+x,hy+7,2,2,fur.w);
+      rect(hx+x,hy+8,2,1,fur.k);
+      if (pet>.5) rect(hx+x+1,hy+7,1,1,fur.k);
     }
   }
   if (lift>=.15) {
-    const x = neck+2+round(lift*(grooming?6:9));
-    const y = -3-round(lift*(grooming?8:9))+round(lick*2);
+    const x = neck+1+round(lift*(grooming?5:8));
+    const y = -2-round(lift*(grooming?7:8))+round(lick*2);
     for (const [r,color] of [[2,fur.k],[1,fur.s]]) {
-      for (let i=0;i<=8;i++) {
-        const u = i/8;
-        rect((neck+2)*(1-u)+x*u-r,-7*(1-u)+y*u-r+Math.sin(u*Math.PI)*2,2*r+1,2*r+1,color);
+      for (let i=0;i<=7;i++) {
+        const u = i/7;
+        rect((neck+1)*(1-u)+x*u-r,-5*(1-u)+y*u-r+Math.sin(u*Math.PI)*2,2*r,2*r,color);
       }
     }
-    rect(x-2,y-3,6,6,fur.k);
-    rect(x-1,y-2,4,4,fur.w);
-    if (grooming && lick>.4) rect(x,y-4,2,3,fur.p);
-    if (!grooming) rect(x,y,2,2,fur.p);
+    rect(x-2,y-2,5,5,fur.k);
+    rect(x-1,y-1,3,3,fur.w);
+    if (grooming && lick>.4) rect(x,y-3,2,2,fur.p);
+    if (!grooming) rect(x,y,1,1,fur.p);
   }
-  if (pet>0) sprite(ctx,heart,15,-24-round(4*(1-pet)),{r:fur.r,p:dusk>.5?'#ec9295':'#f46964'});
+  if (pet>0) sprite(ctx,heart,11,-20-round(4*(1-pet)),{r:fur.r,p:dusk>.5?'#ec9295':'#f46964'});
   ctx.restore();
 }

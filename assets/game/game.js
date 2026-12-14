@@ -27,8 +27,8 @@ let ready;
 let soundEnabled = true;
 
 // During the handoff the hero stays in the dialog's top layer. The rest of
-// the dialog can fade while the cat travels to the real portrait position.
-function leapHome(dialog, canvas, run, destination) {
+// the dialog can fade while the cat travels to the navigation bar.
+function leapHome(dialog, canvas, run, visitor) {
   const elm = document.createElement('canvas');
   elm.className = 'mail-flight';
   elm.width = 64;
@@ -39,6 +39,7 @@ function leapHome(dialog, canvas, run, destination) {
   const scale = box.height/canvas.height;
   const x = box.left + (run.player.x-run.view)*box.width/canvas.width;
   const y = box.top + run.player.y*scale;
+  const destination = visitor.arrive(x);
   const hero = { x:32, y:44, facing:run.player.facing, grounded:true, vx:0 };
   const fur = catColors(run.night);
   dialog.append(elm);
@@ -50,8 +51,10 @@ function leapHome(dialog, canvas, run, destination) {
       const u = Math.min(1,Math.max(0,(elapsed-.09)/.64));
       const target = destination();
       const px = x+(target.x-x)*u*u*(3-2*u);
-      const py = target.y+(y-target.y)*(1-u)**2-118*u*(1-u);
-      const size = 1+(scale-1)*(1-u);
+      // The smaller navigation sprite is 22 pixels tall at rest.
+      const size = scale + (.78-scale)*u;
+      // The landing spot is close to the top of the viewport. Keep both ears in view.
+      const py = Math.max(32*size,target.y+(y-target.y)*(1-u)**2-60*u*(1-u));
       const crouch = u ? 1 : 1-.09*Math.sin(Math.PI*elapsed/.09);
       elm.style.transform = 'translate('+Math.round(px-32)+'px,'+Math.round(py-44)+'px) scale('+size+','+size*crouch+')';
       hero.grounded = !u;
@@ -313,11 +316,10 @@ export async function openGame(dialog, delivered) {
     if (mode !== 'won' || dialog.classList.contains('heading-home')) return;
     const cat = await visitor;
     if (!dialog.open || events.signal.aborted || mode !== 'won') return;
-    window.scrollTo({ top:0, behavior:reduced ? 'instant' : 'smooth' });
     if (cat && !reduced) {
       restart.disabled = true;
       scene.paint(run,false);
-      await leapHome(dialog,canvas,run,cat.arrive());
+      await leapHome(dialog,canvas,run,cat);
       if (events.signal.aborted || !dialog.open) return;
     }
     dialog.close();
