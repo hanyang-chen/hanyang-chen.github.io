@@ -12,6 +12,51 @@
   const profile = document.querySelector('.profile');
   const backTop = document.querySelector('.back-top');
   const viewer = document.querySelector('.figure-viewer');
+  const play = document.querySelector('.game-launch');
+  const reward = 'meow-mail:scarf';
+  let scarf, unmountCat;
+  try { scarf = localStorage.getItem(reward); } catch {}
+
+  function delivered(gold) {
+    scarf = gold || scarf === 'gold' ? 'gold' : 'teal';
+    try { localStorage.setItem(reward, scarf); } catch {}
+  }
+
+  async function showCat() {
+    unmountCat?.();
+    unmountCat = null;
+    const game = main.querySelector('.canyon');
+    if (!scarf || !game || game.open) return;
+    try {
+      const { visit } = await import(new URL('home-cat.js', new URL(game.dataset.module, document.baseURI)));
+      if (!unmountCat && game.isConnected && !game.open) {
+        unmountCat = visit(profile, scarf === 'gold', reducedMotion);
+      }
+    } catch (error) {
+      console.warn('Could not display the mail cat.', error);
+    }
+  }
+
+  play.addEventListener('click', async () => {
+    const game = main.querySelector('.canyon');
+    if (!game || play.hasAttribute('aria-busy')) return;
+    play.setAttribute('aria-busy', 'true');
+    play.title = play.getAttribute('aria-label');
+    try {
+      const { openGame } = await import(game.dataset.module);
+      if (game.isConnected) {
+        await openGame(game, delivered);
+        unmountCat?.();
+        unmountCat = null;
+      }
+    } catch (error) {
+      console.error(error);
+      play.title = 'Unable to load Meow Mail. Please reload and try again.';
+      window.alert(play.title);
+    } finally {
+      play.removeAttribute('aria-busy');
+    }
+  });
 
   const expanded = button => button.getAttribute('aria-expanded') === 'true';
   const currentLink = () => links.querySelector('[aria-current]');
@@ -202,6 +247,10 @@
   }
 
   function prepareContent() {
+    const game = main.querySelector('.canyon');
+    play.hidden = !game || !viewer.showModal;
+    game?.addEventListener('close', showCat);
+    showCat();
     main.querySelectorAll('.reveal').forEach(panel => { panel.inert = true; });
     initBeyondResearch();
     restoreTopic();
@@ -270,6 +319,7 @@
       });
       slideTo(currentLink());
       if (viewer.open) viewer.close();
+      main.querySelector('.canyon[open]')?.close();
       // Media can enter an error state in DOMParser's inactive document during
       // the fade. Import fresh nodes so loading starts in the live document.
       const content = document.importNode(next, true);
