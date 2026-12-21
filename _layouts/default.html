@@ -29,6 +29,7 @@
     {% assign nav_script = site.static_files | where: 'path', '/assets/js/spa-nav.js' | first %}
     <script defer src="{{ '/assets/js/spa-nav.js' | relative_url }}?v={{ nav_script.modified_time | date: '%s' }}" onerror="document.documentElement.classList.remove('js')"></script>
     {% include google-analytics.html %}
+    <script async src="https://clicktag.io/latest.js" data-hostname="hanyang-chen.github.io" data-verify="tt-verify-ab88f40696bd420a859aae921d80a588"></script>
     {% unless page.layout == 'homepage' %}
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6288219bc9204838a5be94b4048fd725"}'></script>
     {% endunless %}
